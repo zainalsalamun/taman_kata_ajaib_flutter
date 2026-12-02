@@ -74,6 +74,71 @@ class StorageService {
     await prefs.setString(_pKey(_keyEquippedAccessory, slot), accId);
   }
 
+  // --- CADANGKAN & PULIHKAN DATA BELAJAR (BACKUP & RESTORE JSON) ---
+  static Future<String> exportAllDataJson() async {
+    final prefs = await SharedPreferences.getInstance();
+    final keys = prefs.getKeys().where((k) => k.startsWith('taman_kata_')).toList()..sort();
+    final Map<String, dynamic> entries = {};
+
+    for (final k in keys) {
+      final val = prefs.get(k);
+      if (val is int) {
+        entries[k] = {'t': 'int', 'v': val};
+      } else if (val is bool) {
+        entries[k] = {'t': 'bool', 'v': val};
+      } else if (val is double) {
+        entries[k] = {'t': 'double', 'v': val};
+      } else if (val is String) {
+        entries[k] = {'t': 'str', 'v': val};
+      } else if (val is List<String>) {
+        entries[k] = {'t': 'list', 'v': val};
+      }
+    }
+
+    final payload = {
+      'app': 'taman_kata_ajaib',
+      'version': 1,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'entries': entries,
+    };
+    return jsonEncode(payload);
+  }
+
+  static Future<bool> importAllDataJson(String rawJson) async {
+    try {
+      final decoded = jsonDecode(rawJson.trim());
+      if (decoded is! Map<String, dynamic>) return false;
+      if (decoded['app'] != 'taman_kata_ajaib') return false;
+      final entries = decoded['entries'];
+      if (entries is! Map) return false;
+
+      final prefs = await SharedPreferences.getInstance();
+      for (final entry in entries.entries) {
+        final key = entry.key.toString();
+        if (!key.startsWith('taman_kata_')) continue;
+        final spec = entry.value;
+        if (spec is! Map) continue;
+        final type = spec['t'];
+        final val = spec['v'];
+
+        if (type == 'int' && val is num) {
+          await prefs.setInt(key, val.toInt());
+        } else if (type == 'bool' && val is bool) {
+          await prefs.setBool(key, val);
+        } else if (type == 'double' && val is num) {
+          await prefs.setDouble(key, val.toDouble());
+        } else if (type == 'str' && val is String) {
+          await prefs.setString(key, val);
+        } else if (type == 'list' && val is List) {
+          await prefs.setStringList(key, val.map((e) => e.toString()).toList());
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // --- MODE WARNA SUKU KATA (RAMAH DISLEKSIA) ---
   static Future<bool> getSyllableColorMode() async {
     final prefs = await SharedPreferences.getInstance();
