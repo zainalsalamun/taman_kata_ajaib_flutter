@@ -398,7 +398,7 @@ class _ConfettiPainter extends CustomPainter {
       final currentRot = p.rotation + p.rotationSpeed * t;
 
       final paint = Paint()
-        ..color = p.color.withOpacity((p.color.opacity * fade).clamp(0.0, 1.0))
+        ..color = p.color.withValues(alpha: (p.color.a * fade).clamp(0.0, 1.0))
         ..style = PaintingStyle.fill;
 
       canvas.save();
