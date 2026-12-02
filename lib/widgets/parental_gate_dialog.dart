@@ -156,6 +156,14 @@ const List<TrophyDef> _allTrophies = [
     glowColor: Color(0xFF0284C7),
   ),
   TrophyDef(
+    id: 'xylophone_maestro',
+    title: 'Maestro Xilofon Suku Kata',
+    icon: '🎹',
+    island: 'Xilofon Pelangi',
+    desc: 'Mainkan ketukan nada Xilofon Pelangi untuk mengeja kata berirama!',
+    glowColor: Color(0xFFEC4899),
+  ),
+  TrophyDef(
     id: 'story_comprehension_master',
     title: 'Mahkota Pendongeng Ajaib',
     icon: '👑',
@@ -2356,6 +2364,10 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
           _buildCustomWordsSection(),
           const SizedBox(height: 12),
 
+          // 2.6 Offline Backup & Restore Data Belajar
+          _buildBackupRestoreSection(),
+          const SizedBox(height: 12),
+
           // 3. Granular Reset Section
           Text(
             'Zona Reset Progres Belajar',
@@ -2476,6 +2488,204 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBackupRestoreSection() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFF6FF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF93C5FD), width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '💾 Cadangkan & Pulihkan Data Belajar (Offline)',
+            style: GoogleFonts.fredoka(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF1E40AF),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Salin kode cadangan semua 3 profil, bintang, stiker & trofi ke catatan/WhatsApp agar mudah dipindahkan ke HP atau Tablet baru.',
+            style: GoogleFonts.nunito(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF1D4ED8),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    HapticFeedback.mediumImpact();
+                    final backupJson = await StorageService.exportAllDataJson();
+                    await Clipboard.setData(ClipboardData(text: backupJson));
+                    if (!mounted) return;
+                    AudioService().playSfx('star');
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('✅ Kode cadangan disalin! Simpan di catatan atau WhatsApp orang tua.'),
+                        duration: Duration(seconds: 3),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2563EB),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 1,
+                  ),
+                  icon: const Icon(Icons.copy_rounded, size: 15),
+                  label: Text(
+                    'Salin Backup',
+                    style: GoogleFonts.fredoka(fontSize: 11.5, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _openRestoreBackupDialog,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF1E40AF),
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: Color(0xFF60A5FA), width: 1.5),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  icon: const Icon(Icons.restore_rounded, size: 15),
+                  label: Text(
+                    'Pulihkan Data',
+                    style: GoogleFonts.fredoka(fontSize: 11.5, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openRestoreBackupDialog() {
+    final pasteController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Row(
+          children: [
+            const Text('📥', style: TextStyle(fontSize: 20)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Pulihkan Data Cadangan',
+                style: GoogleFonts.fredoka(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF1E3A8A),
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Tempelkan kode JSON cadangan yang pernah disalin sebelumnya:',
+              style: GoogleFonts.nunito(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF475569),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () async {
+                  final clip = await Clipboard.getData(Clipboard.kTextPlain);
+                  if (clip?.text != null) {
+                    pasteController.text = clip!.text!;
+                  }
+                },
+                icon: const Icon(Icons.paste_rounded, size: 15),
+                label: Text(
+                  'Tempel dari Clipboard',
+                  style: GoogleFonts.fredoka(fontSize: 11.5, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+            TextField(
+              controller: pasteController,
+              maxLines: 4,
+              style: GoogleFonts.nunito(fontSize: 11, color: const Color(0xFF1E293B)),
+              decoration: InputDecoration(
+                hintText: '{"app":"taman_kata_ajaib",...}',
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF16A34A),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () async {
+              final raw = pasteController.text.trim();
+              Navigator.of(ctx).pop();
+              final ok = await StorageService.importAllDataJson(raw);
+              if (!mounted) return;
+              if (ok) {
+                _loadDashboardData();
+                widget.onDataReset?.call();
+                AudioService().playSfx('star');
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('🎉 Data belajar & profil berhasil dipulihkan!'),
+                    duration: Duration(seconds: 3),
+                  ),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('⚠️ Kode cadangan tidak valid. Pastikan menyalin seluruh teks backup.'),
+                    duration: Duration(seconds: 3),
+                  ),
+                );
+              }
+            },
+            child: const Text('Pulihkan Sekarang'),
           ),
         ],
       ),
