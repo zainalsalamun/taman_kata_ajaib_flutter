@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/audio_service.dart';
+import '../services/storage_service.dart';
 import 'child_avatar_widget.dart';
 
 class SettingsDialog extends StatefulWidget {
@@ -26,6 +27,22 @@ class SettingsDialog extends StatefulWidget {
 class _SettingsDialogState extends State<SettingsDialog> {
   final AudioService _audio = AudioService();
   bool _isPlayingTest = false;
+  bool _syllableColorMode = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReadingPrefs();
+  }
+
+  void _loadReadingPrefs() async {
+    final mode = await StorageService.getSyllableColorMode();
+    if (mounted) {
+      setState(() {
+        _syllableColorMode = mode;
+      });
+    }
+  }
 
   void _testSpeech({String? gender, String? speed}) async {
     HapticFeedback.mediumImpact();
@@ -496,7 +513,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                             ),
                             Switch(
                               value: !_audio.isMuted,
-                              activeColor: const Color(0xFF16A34A),
+                              activeThumbColor: const Color(0xFF16A34A),
                               onChanged: (val) {
                                 setState(() {
                                   _audio.toggleMute();
@@ -562,11 +579,70 @@ class _SettingsDialogState extends State<SettingsDialog> {
                             ),
                             Switch(
                               value: !_audio.isBgmMuted && !_audio.isMuted,
-                              activeColor: const Color(0xFF4F46E5),
+                              activeThumbColor: const Color(0xFF4F46E5),
                               onChanged: (val) {
                                 setState(() {
                                   _audio.toggleBgm();
                                 });
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Syllable Color-Coding (Dyslexia-Friendly Reading Aid) Toggle
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(7),
+                              decoration: BoxDecoration(
+                                color: _syllableColorMode
+                                    ? const Color(0xFFFEF3C7)
+                                    : const Color(0xFFF1F5F9),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Text('🎨', style: TextStyle(fontSize: 16)),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Warna Suku Kata (Ejaan Berwarna)',
+                                    style: GoogleFonts.fredoka(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: const Color(0xFF1E293B),
+                                    ),
+                                  ),
+                                  Text(
+                                    'Membedakan warna tiap suku kata di Buku Dongeng & Kamus agar mudah dieja',
+                                    style: GoogleFonts.nunito(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: _syllableColorMode,
+                              activeThumbColor: const Color(0xFFD97706),
+                              onChanged: (val) async {
+                                setState(() {
+                                  _syllableColorMode = val;
+                                });
+                                await StorageService.saveSyllableColorMode(val);
                               },
                             ),
                           ],
