@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../widgets/vector_illustrations.dart';
 import '../widgets/child_avatar_widget.dart';
 import '../widgets/daily_missions_dialog.dart';
+import '../widgets/syllable_xylophone_dialog.dart';
 import '../services/audio_service.dart';
 import '../services/storage_service.dart';
 
@@ -773,6 +774,52 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                                             fontSize: 12,
                                             fontWeight: FontWeight.w900,
                                             color: const Color(0xFF854D0E),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(width: 6),
+
+                              // Rainbow Xylophone Shortcut Button
+                              GestureDetector(
+                                onTap: () {
+                                  HapticFeedback.mediumImpact();
+                                  _audio.playSfx('note_do');
+                                  showDialog(
+                                    context: context,
+                                    builder: (_) => SyllableXylophoneDialog(
+                                      onBonusStars: widget.onBonusStars,
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: isCompact ? 8 : 11, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [Color(0xFFFCE7F3), Color(0xFFFBCFE8)],
+                                    ),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: const Color(0xFFEC4899), width: 1.5),
+                                    boxShadow: const [
+                                      BoxShadow(color: Color(0x20000000), blurRadius: 4, offset: Offset(0, 2)),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text('🎹', style: TextStyle(fontSize: 14)),
+                                      if (!isCompact) ...[
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Xilofon',
+                                          style: GoogleFonts.fredoka(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w900,
+                                            color: const Color(0xFFBE185D),
                                           ),
                                         ),
                                       ],
