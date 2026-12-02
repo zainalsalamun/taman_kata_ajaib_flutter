@@ -396,6 +396,50 @@ class AssetAudioPlayerWeb implements AssetAudioPlayer {
             osc.stop(noteTime + 0.26);
           }
           break;
+
+        case 'note_do':
+        case 'note_re':
+        case 'note_mi':
+        case 'note_fa':
+        case 'note_sol':
+        case 'note_la':
+        case 'note_si':
+        case 'note_do2':
+          // Wooden rainbow xylophone bar tone + warm harmonic overtone
+          final freqMap = <String, double>{
+            'note_do': 523.25,  // C5
+            'note_re': 587.33,  // D5
+            'note_mi': 659.25,  // E5
+            'note_fa': 698.46,  // F5
+            'note_sol': 783.99, // G5
+            'note_la': 880.00,  // A5
+            'note_si': 987.77,  // B5
+            'note_do2': 1046.50, // C6
+          };
+          final baseFreq = freqMap[sfxType] ?? 523.25;
+          final mainOsc = ctx.createOscillator();
+          final mainGain = ctx.createGain();
+          mainOsc.type = 'sine';
+          mainOsc.frequency.setValueAtTime(baseFreq, t);
+          mainGain.gain.setValueAtTime(0.38, t);
+          mainGain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+          mainOsc.connect(mainGain);
+          mainGain.connect(ctx.destination);
+          mainOsc.start(t);
+          mainOsc.stop(t + 0.56);
+
+          // Percussive mallet overtone (3x harmonic, short decay)
+          final overOsc = ctx.createOscillator();
+          final overGain = ctx.createGain();
+          overOsc.type = 'triangle';
+          overOsc.frequency.setValueAtTime(baseFreq * 3.0, t);
+          overGain.gain.setValueAtTime(0.12, t);
+          overGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          overOsc.connect(overGain);
+          overGain.connect(ctx.destination);
+          overOsc.start(t);
+          overOsc.stop(t + 0.13);
+          break;
       }
     } catch (_) {}
   }
