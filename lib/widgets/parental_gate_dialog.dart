@@ -148,6 +148,14 @@ const List<TrophyDef> _allTrophies = [
     glowColor: Color(0xFF10B981),
   ),
   TrophyDef(
+    id: 'rhyme_master',
+    title: 'Maestro Rima Kata',
+    icon: '🎵',
+    island: 'Kuis Sentuh Pintar',
+    desc: 'Selesaikan kuis Tebak Rima & Bunyi Akhir di Kuil Sentuh Pintar!',
+    glowColor: Color(0xFF0284C7),
+  ),
+  TrophyDef(
     id: 'story_comprehension_master',
     title: 'Mahkota Pendongeng Ajaib',
     icon: '👑',
@@ -271,6 +279,9 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
   int _stickersCount = 0;
   List<Map<String, dynamic>> _voiceRecordings = [];
   List<Map<String, dynamic>> _needsPracticeWords = [];
+  List<Map<String, dynamic>> _customWords = [];
+  final TextEditingController _customWordController = TextEditingController();
+  String _selectedCustomIcon = 'bintang';
   String? _activePlayingVoiceKey;
 
   @override
@@ -295,6 +306,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
     final avatar = await StorageService.getChildAvatar();
     final recordings = await StorageService.getVoiceRecordingMetas();
     final practiceWords = await StorageService.getNeedsPracticeWords();
+    final customWords = await StorageService.getCustomWords();
 
     if (stories.length >= 4 && !trophies.contains('story_comprehension_master')) {
       await StorageService.addTrophy('story_comprehension_master');
@@ -317,6 +329,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
         _childAvatar = avatar;
         _voiceRecordings = recordings;
         _needsPracticeWords = practiceWords;
+        _customWords = customWords;
       });
     }
   }
@@ -916,7 +929,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
                             boxShadow: isUnlocked
                                 ? [
                                     BoxShadow(
-                                      color: trophy.glowColor.withOpacity(0.4),
+                                      color: trophy.glowColor.withValues(alpha: 0.4),
                                       blurRadius: 8,
                                       offset: const Offset(0, 3),
                                     ),
@@ -931,7 +944,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
                                 height: 46,
                                 decoration: BoxDecoration(
                                   color: isUnlocked
-                                      ? trophy.glowColor.withOpacity(0.25)
+                                      ? trophy.glowColor.withValues(alpha: 0.25)
                                       : const Color(0xFF44403C),
                                   shape: BoxShape.circle,
                                   border: Border.all(
@@ -2148,7 +2161,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
                     ),
                     Switch(
                       value: !AudioService().isMuted,
-                      activeColor: const Color(0xFF16A34A),
+                      activeThumbColor: const Color(0xFF16A34A),
                       onChanged: (val) {
                         setState(() {
                           AudioService().toggleMute();
@@ -2183,7 +2196,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
                     ),
                     Switch(
                       value: !AudioService().isBgmMuted && !AudioService().isMuted,
-                      activeColor: const Color(0xFF16A34A),
+                      activeThumbColor: const Color(0xFF16A34A),
                       onChanged: (val) {
                         setState(() {
                           AudioService().toggleBgm();
@@ -2339,6 +2352,10 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
           ),
           const SizedBox(height: 12),
 
+          // 2.5 Custom Words Creator ("Kata Kustom Orang Tua / Guru")
+          _buildCustomWordsSection(),
+          const SizedBox(height: 12),
+
           // 3. Granular Reset Section
           Text(
             'Zona Reset Progres Belajar',
@@ -2460,6 +2477,205 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCustomWordsSection() {
+    const iconOptions = ['bintang', 'rumah', 'buku', 'apel', 'bola', 'kucing'];
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFFDE047), width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '✍️ Kata Kustom Orang Tua / Guru (PR & Nama Keluarga)',
+            style: GoogleFonts.fredoka(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF92400E),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Tambahkan kata baru dengan tanda hubung suku kata (contoh: A-YAH, I-BU, SE-KO-LAH). Kata ini otomatis masuk ke permainan Kereta Suku Kata & Balon Kata!',
+            style: GoogleFonts.nunito(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFFB45309),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 38,
+                  child: TextField(
+                    controller: _customWordController,
+                    textCapitalization: TextCapitalization.characters,
+                    style: GoogleFonts.fredoka(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF78350F),
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Contoh: SE-KO-LAH atau A-YAH',
+                      hintStyle: GoogleFonts.nunito(
+                        fontSize: 11.5,
+                        color: const Color(0xFF94A3B8),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFFCD34D)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFFFCD34D)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton.icon(
+                onPressed: () async {
+                  final text = _customWordController.text.trim();
+                  if (text.isEmpty) return;
+                  HapticFeedback.mediumImpact();
+                  await StorageService.addCustomWord(
+                    rawSyllables: text,
+                    illustrationKey: _selectedCustomIcon,
+                  );
+                  _customWordController.clear();
+                  final updated = await StorageService.getCustomWords();
+                  if (mounted) {
+                    setState(() {
+                      _customWords = updated;
+                    });
+                  }
+                  AudioService().playSfx('star');
+                  AudioService().speak('Kata kustom berhasil ditambahkan!');
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFD97706),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 1,
+                ),
+                icon: const Icon(Icons.add_circle_rounded, size: 15),
+                label: Text(
+                  'Tambah',
+                  style: GoogleFonts.fredoka(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // Icon Picker Row
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                Text(
+                  'Ikon Gambar:',
+                  style: GoogleFonts.nunito(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF78350F),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                ...iconOptions.map((iconKey) {
+                  final isSel = _selectedCustomIcon == iconKey;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: GestureDetector(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _selectedCustomIcon = iconKey);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: isSel ? const Color(0xFFFEF08A) : Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: isSel ? const Color(0xFFD97706) : const Color(0xFFE2E8F0),
+                            width: isSel ? 2 : 1,
+                          ),
+                        ),
+                        child: ObjectIllustrationWidget(illustrationKey: iconKey, size: 22),
+                      ),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          if (_customWords.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: _customWords.map((item) {
+                final word = item['word'] as String? ?? '';
+                final syls = (item['syllables'] as List<dynamic>?)?.join('-') ?? word;
+                final ill = item['illustrationKey'] as String? ?? 'bintang';
+
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFFCD34D)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ObjectIllustrationWidget(illustrationKey: ill, size: 18),
+                      const SizedBox(width: 5),
+                      Text(
+                        '$word ($syls)',
+                        style: GoogleFonts.fredoka(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF78350F),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      GestureDetector(
+                        onTap: () async {
+                          HapticFeedback.lightImpact();
+                          await StorageService.deleteCustomWord(word);
+                          final updated = await StorageService.getCustomWords();
+                          if (mounted) {
+                            setState(() {
+                              _customWords = updated;
+                            });
+                          }
+                        },
+                        child: const Icon(Icons.cancel_rounded, size: 15, color: Color(0xFFEF4444)),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
         ],
       ),
     );
@@ -2775,7 +2991,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
           child: ListView.separated(
             physics: const BouncingScrollPhysics(),
             itemCount: _voiceRecordings.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final rec = _voiceRecordings[index];
               final key = rec['key'] as String? ?? '';
