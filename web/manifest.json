@@ -6,7 +6,7 @@
     "background_color": "#E0F2FE",
     "theme_color": "#7E22CE",
     "description": "Petualangan Belajar Membaca & Literasi Dini Anak",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
