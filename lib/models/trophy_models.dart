@@ -193,6 +193,17 @@ class TrophyRepository {
       sfx: 'fanfare',
     ),
     TrophyItem(
+      id: 'xylophone_maestro',
+      title: 'Maestro Xilofon Suku Kata',
+      subtitle: 'Musisi Irama Fonik Cilik',
+      category: TrophyCategory.special,
+      iconEmoji: '🎹',
+      badgeText: 'XILOFON 🎹',
+      howToUnlock: 'Mainkan ketukan nada Xilofon Pelangi untuk mengeja kata berirama!',
+      voicePraise: 'Merdu sekali! Kamu pintar bermain musik xilofon sambil mengeja suku kata dengan irama ceria!',
+      sfx: 'fanfare',
+    ),
+    TrophyItem(
       id: 'trophy_speed_rush',
       title: 'Piala Kilat Petir Emas',
       subtitle: 'Juara Tantangan 60 Detik',
