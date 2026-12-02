@@ -445,7 +445,7 @@ class _MilestoneConfettiPainter extends CustomPainter {
       canvas.rotate(rot);
 
       final paint = Paint()
-        ..color = p.color.withOpacity(opacity)
+        ..color = p.color.withValues(alpha: opacity)
         ..style = PaintingStyle.fill;
 
       if (p.type == 0) {
