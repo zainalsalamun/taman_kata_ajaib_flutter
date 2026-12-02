@@ -430,8 +430,8 @@ class _VoiceRecordDialogState extends State<VoiceRecordDialog> with TickerProvid
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: isRec
-                          ? const Color(0xFFEF4444).withOpacity(0.3 - (_pulseController.value * 0.2))
-                          : const Color(0xFF8B5CF6).withOpacity(0.3 - (_pulseController.value * 0.2)),
+                          ? const Color(0xFFEF4444).withValues(alpha: 0.3 - (_pulseController.value * 0.2))
+                          : const Color(0xFF8B5CF6).withValues(alpha: 0.3 - (_pulseController.value * 0.2)),
                     ),
                   );
                 },
