@@ -54,6 +54,7 @@ void main() {
       expect(ids.contains('train_sentence_master'), true);
       expect(ids.contains('memory_match_master'), true);
       expect(ids.contains('rhyme_master'), true);
+      expect(ids.contains('xylophone_maestro'), true);
     });
   });
 
@@ -126,6 +127,29 @@ void main() {
     test('Avatar accessories catalog contains valid items', () {
       expect(ChildAvatarData.allAccessories.length, greaterThanOrEqualTo(6));
       expect(ChildAvatarData.getAccessory('crown').emoji, '👑');
+    });
+
+    test('Backup & Restore JSON preserves all profiles and data accurately', () async {
+      await StorageService.saveChildName('Bintang Kecil');
+      await StorageService.saveStars(123);
+      await StorageService.addTrophy('xylophone_maestro');
+
+      final exported = await StorageService.exportAllDataJson();
+      expect(exported.contains('taman_kata_ajaib'), true);
+
+      // Wipe preferences to simulate a brand new device
+      SharedPreferences.setMockInitialValues({});
+      expect(await StorageService.getStars(), 20);
+
+      // Restore backup
+      final restored = await StorageService.importAllDataJson(exported);
+      expect(restored, true);
+      expect(await StorageService.getChildName(), 'Bintang Kecil');
+      expect(await StorageService.getStars(), 123);
+      expect((await StorageService.getTrophies()).contains('xylophone_maestro'), true);
+
+      // Invalid JSON fails safely
+      expect(await StorageService.importAllDataJson('invalid_json'), false);
     });
   });
 }
