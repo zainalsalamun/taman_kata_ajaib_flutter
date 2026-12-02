@@ -5,7 +5,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Taman Kata Ajaib Flutter</string>
+	<string>Taman Kata Ajaib</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Taman Kata Ajaib membutuhkan akses mikrofon untuk fitur Suaraku Ajaib agar anak dapat merekam pelafalan huruf dan kata.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
