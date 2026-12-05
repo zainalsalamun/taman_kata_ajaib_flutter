@@ -83,6 +83,28 @@ class MazeWordData {
   });
 }
 
+class CountingQuestionData {
+  final String type; // 'count', 'add', 'subtract'
+  final String prompt;
+  final String itemLabel;
+  final String illustrationKey;
+  final int firstCount;
+  final int secondCount;
+  final int answer;
+  final List<int> choices;
+
+  const CountingQuestionData({
+    required this.type,
+    required this.prompt,
+    required this.itemLabel,
+    required this.illustrationKey,
+    required this.firstCount,
+    this.secondCount = 0,
+    required this.answer,
+    required this.choices,
+  });
+}
+
 class StickerItemData {
   final String id;
   final String name;
@@ -1855,4 +1877,336 @@ class GameRepository {
       sfx: 'ding',
     ),
   ];
+
+  // ==========================================
+  // PULAU BERHITUNG AJAIB (COUNTING) 3-LEVEL DATA
+  // ==========================================
+  static String numberToIndonesianWord(int n) {
+    const words = [
+      'Nol',
+      'Satu',
+      'Dua',
+      'Tiga',
+      'Empat',
+      'Lima',
+      'Enam',
+      'Tujuh',
+      'Delapan',
+      'Sembilan',
+      'Sepuluh',
+    ];
+    if (n >= 0 && n < words.length) return words[n];
+    return '$n';
+  }
+
+  static const List<CountingQuestionData> countingLevel1 = [
+    CountingQuestionData(
+      type: 'count',
+      prompt: 'Ada berapa buah APEL segar? Sentuh sambil menghitung ya!',
+      itemLabel: 'apel',
+      illustrationKey: 'apel',
+      firstCount: 1,
+      answer: 1,
+      choices: [1, 2, 3],
+    ),
+    CountingQuestionData(
+      type: 'count',
+      prompt: 'Ada berapa ekor KUCING lucu? Yuk hitung satu-satu!',
+      itemLabel: 'kucing',
+      illustrationKey: 'kucing',
+      firstCount: 2,
+      answer: 2,
+      choices: [1, 2, 4],
+    ),
+    CountingQuestionData(
+      type: 'count',
+      prompt: 'Hitung berapa BINTANG berkilau di langit!',
+      itemLabel: 'bintang',
+      illustrationKey: 'bintang',
+      firstCount: 3,
+      answer: 3,
+      choices: [2, 3, 5],
+    ),
+    CountingQuestionData(
+      type: 'count',
+      prompt: 'Ada berapa ekor IKAN yang sedang berenang?',
+      itemLabel: 'ikan',
+      illustrationKey: 'ikan',
+      firstCount: 4,
+      answer: 4,
+      choices: [3, 4, 6],
+    ),
+    CountingQuestionData(
+      type: 'count',
+      prompt: 'Hitung berapa BALON warna-warni yang terbang!',
+      itemLabel: 'balon',
+      illustrationKey: 'balon',
+      firstCount: 5,
+      answer: 5,
+      choices: [4, 5, 7],
+    ),
+    CountingQuestionData(
+      type: 'count',
+      prompt: 'Ada berapa buah CERI manis di keranjang?',
+      itemLabel: 'ceri',
+      illustrationKey: 'ceri',
+      firstCount: 6,
+      answer: 6,
+      choices: [5, 6, 8],
+    ),
+    CountingQuestionData(
+      type: 'count',
+      prompt: 'Hitung jumlah PISANG kuning yang lezat ini!',
+      itemLabel: 'pisang',
+      illustrationKey: 'pisang',
+      firstCount: 7,
+      answer: 7,
+      choices: [6, 7, 9],
+    ),
+    CountingQuestionData(
+      type: 'count',
+      prompt: 'Ada berapa BUKU cerita ajaib di rak Miko?',
+      itemLabel: 'buku',
+      illustrationKey: 'buku',
+      firstCount: 8,
+      answer: 8,
+      choices: [7, 8, 9],
+    ),
+    CountingQuestionData(
+      type: 'count',
+      prompt: 'Hitung semua BOLA ceria di lapangan bermain!',
+      itemLabel: 'bola',
+      illustrationKey: 'bola',
+      firstCount: 9,
+      answer: 9,
+      choices: [7, 8, 9, 10],
+    ),
+    CountingQuestionData(
+      type: 'count',
+      prompt: 'Wah indah! Ada berapa BUNGA mekar di taman?',
+      itemLabel: 'bunga',
+      illustrationKey: 'bunga',
+      firstCount: 10,
+      answer: 10,
+      choices: [8, 9, 10, 6],
+    ),
+  ];
+
+  static const List<CountingQuestionData> countingLevel2 = [
+    CountingQuestionData(
+      type: 'add',
+      prompt: '1 apel ditambah 1 apel jadi berapa ya?',
+      itemLabel: 'apel',
+      illustrationKey: 'apel',
+      firstCount: 1,
+      secondCount: 1,
+      answer: 2,
+      choices: [1, 2, 3],
+    ),
+    CountingQuestionData(
+      type: 'add',
+      prompt: '2 balon ditambah 1 balon jadi berapa balon?',
+      itemLabel: 'balon',
+      illustrationKey: 'balon',
+      firstCount: 2,
+      secondCount: 1,
+      answer: 3,
+      choices: [2, 3, 4],
+    ),
+    CountingQuestionData(
+      type: 'add',
+      prompt: '2 bola ditambah 2 bola jadi berapa bola?',
+      itemLabel: 'bola',
+      illustrationKey: 'bola',
+      firstCount: 2,
+      secondCount: 2,
+      answer: 4,
+      choices: [3, 4, 5],
+    ),
+    CountingQuestionData(
+      type: 'add',
+      prompt: '3 bintang ditambah 2 bintang sama dengan berapa?',
+      itemLabel: 'bintang',
+      illustrationKey: 'bintang',
+      firstCount: 3,
+      secondCount: 2,
+      answer: 5,
+      choices: [4, 5, 6],
+    ),
+    CountingQuestionData(
+      type: 'add',
+      prompt: '4 ikan ditambah 2 ikan jadi berapa ekor?',
+      itemLabel: 'ikan',
+      illustrationKey: 'ikan',
+      firstCount: 4,
+      secondCount: 2,
+      answer: 6,
+      choices: [5, 6, 7],
+    ),
+    CountingQuestionData(
+      type: 'add',
+      prompt: '3 ceri ditambah 4 ceri semuanya jadi berapa?',
+      itemLabel: 'ceri',
+      illustrationKey: 'ceri',
+      firstCount: 3,
+      secondCount: 4,
+      answer: 7,
+      choices: [6, 7, 8],
+    ),
+    CountingQuestionData(
+      type: 'add',
+      prompt: '5 pisang ditambah 3 pisang jadi berapa ya?',
+      itemLabel: 'pisang',
+      illustrationKey: 'pisang',
+      firstCount: 5,
+      secondCount: 3,
+      answer: 8,
+      choices: [7, 8, 9],
+    ),
+    CountingQuestionData(
+      type: 'add',
+      prompt: '4 kucing ditambah 5 kucing semuanya ada berapa?',
+      itemLabel: 'kucing',
+      illustrationKey: 'kucing',
+      firstCount: 4,
+      secondCount: 5,
+      answer: 9,
+      choices: [8, 9, 10],
+    ),
+    CountingQuestionData(
+      type: 'add',
+      prompt: '6 buku ditambah 3 buku jadi berapa buku?',
+      itemLabel: 'buku',
+      illustrationKey: 'buku',
+      firstCount: 6,
+      secondCount: 3,
+      answer: 9,
+      choices: [7, 9, 10],
+    ),
+    CountingQuestionData(
+      type: 'add',
+      prompt: '5 jeruk ditambah 5 jeruk sama dengan berapa?',
+      itemLabel: 'jeruk',
+      illustrationKey: 'jeruk',
+      firstCount: 5,
+      secondCount: 5,
+      answer: 10,
+      choices: [8, 9, 10],
+    ),
+  ];
+
+  static const List<CountingQuestionData> countingLevel3 = [
+    CountingQuestionData(
+      type: 'subtract',
+      prompt: 'Ada 3 apel, dimakan 1. Tinggal berapa apel?',
+      itemLabel: 'apel',
+      illustrationKey: 'apel',
+      firstCount: 3,
+      secondCount: 1,
+      answer: 2,
+      choices: [1, 2, 3],
+    ),
+    CountingQuestionData(
+      type: 'subtract',
+      prompt: 'Ada 4 bola, diambil 2. Sisa berapa bola?',
+      itemLabel: 'bola',
+      illustrationKey: 'bola',
+      firstCount: 4,
+      secondCount: 2,
+      answer: 2,
+      choices: [1, 2, 3],
+    ),
+    CountingQuestionData(
+      type: 'subtract',
+      prompt: 'Ada 5 balon, meletus 2. Tinggal berapa balon?',
+      itemLabel: 'balon',
+      illustrationKey: 'balon',
+      firstCount: 5,
+      secondCount: 2,
+      answer: 3,
+      choices: [2, 3, 4],
+    ),
+    CountingQuestionData(
+      type: 'subtract',
+      prompt: 'Ada 6 ceri, dimakan 3. Sisa berapa ceri?',
+      itemLabel: 'ceri',
+      illustrationKey: 'ceri',
+      firstCount: 6,
+      secondCount: 3,
+      answer: 3,
+      choices: [2, 3, 4],
+    ),
+    CountingQuestionData(
+      type: 'subtract',
+      prompt: 'Ada 7 bintang, tertutup awan 2. Sisa berapa?',
+      itemLabel: 'bintang',
+      illustrationKey: 'bintang',
+      firstCount: 7,
+      secondCount: 2,
+      answer: 5,
+      choices: [4, 5, 6],
+    ),
+    CountingQuestionData(
+      type: 'subtract',
+      prompt: 'Ada 8 ikan, berenang pergi 3. Tinggal berapa?',
+      itemLabel: 'ikan',
+      illustrationKey: 'ikan',
+      firstCount: 8,
+      secondCount: 3,
+      answer: 5,
+      choices: [4, 5, 6],
+    ),
+    CountingQuestionData(
+      type: 'subtract',
+      prompt: 'Ada 9 pisang, dibagikan 4. Sisa berapa pisang?',
+      itemLabel: 'pisang',
+      illustrationKey: 'pisang',
+      firstCount: 9,
+      secondCount: 4,
+      answer: 5,
+      choices: [4, 5, 6],
+    ),
+    CountingQuestionData(
+      type: 'subtract',
+      prompt: 'Ada 8 buku, dipinjam 2. Tinggal berapa buku?',
+      itemLabel: 'buku',
+      illustrationKey: 'buku',
+      firstCount: 8,
+      secondCount: 2,
+      answer: 6,
+      choices: [5, 6, 7],
+    ),
+    CountingQuestionData(
+      type: 'subtract',
+      prompt: 'Ada 10 bunga, dipetik 3. Sisa berapa bunga?',
+      itemLabel: 'bunga',
+      illustrationKey: 'bunga',
+      firstCount: 10,
+      secondCount: 3,
+      answer: 7,
+      choices: [6, 7, 8],
+    ),
+    CountingQuestionData(
+      type: 'subtract',
+      prompt: 'Ada 10 jeruk, diberikan 4. Tinggal berapa jeruk?',
+      itemLabel: 'jeruk',
+      illustrationKey: 'jeruk',
+      firstCount: 10,
+      secondCount: 4,
+      answer: 6,
+      choices: [5, 6, 7],
+    ),
+  ];
+
+  static List<CountingQuestionData> getCountingQuestions(int level) {
+    switch (level) {
+      case 2:
+        return countingLevel2;
+      case 3:
+        return countingLevel3;
+      case 1:
+      default:
+        return countingLevel1;
+    }
+  }
 }
