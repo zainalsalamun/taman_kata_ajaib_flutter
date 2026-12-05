@@ -114,6 +114,16 @@ class DailyMissionPool {
       starReward: 2,
     ),
     DailyMissionItem(
+      id: 'pool_counting',
+      title: 'Hitung 3 Soal Angka',
+      description: 'Latih berhitung benda & angka di Pulau Berhitung Ajaib!',
+      icon: '🔢',
+      actionType: 'counting',
+      targetIslandRoute: 'counting',
+      targetCount: 3,
+      starReward: 2,
+    ),
+    DailyMissionItem(
       id: 'pool_voice',
       title: 'Rekam 1 Suara Emasmu',
       description: 'Sentuh mikrofon 🎙️ dan tirukan suara kata dengan percaya diri!',
