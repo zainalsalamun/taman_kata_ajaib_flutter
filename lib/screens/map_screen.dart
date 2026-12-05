@@ -72,6 +72,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
   int _balloonLevel = 1;
   int _quizLevel = 1;
   int _mazeLevel = 1;
+  int _countingLevel = 1;
 
   String _selectedIslandRoute = 'tracing';
   List<String> _openedChests = [];
@@ -211,6 +212,19 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
       mapPosition: Offset(1790, 80),
       speechQuote: 'Perpustakaan Kamus Ajaib! Sentuh kata bergambar dan pecah suku katanya bersama Miko!',
     ),
+    const IslandData(
+      route: 'counting',
+      title: 'Pulau Berhitung Ajaib',
+      shortName: 'Berhitung Ajaib',
+      ageRecommendation: 'Usia 4-7 Thn',
+      description: 'Hitung benda 1–10, penjumlahan bergambar & pengurangan ceria!',
+      illustrationKey: 'bintang',
+      primaryColor: Color(0xFFD1FAE5),
+      secondaryColor: Color(0xFF6EE7B7),
+      accentColor: Color(0xFF059669),
+      mapPosition: Offset(2030, 160),
+      speechQuote: 'Pulau Berhitung Ajaib! Ayo belajar menghitung benda, penjumlahan, dan pengurangan seru bersama Miko!',
+    ),
   ];
 
   @override
@@ -249,6 +263,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
     final bl = await StorageService.getUnlockedGameLevel('balloon');
     final qz = await StorageService.getUnlockedGameLevel('quiz');
     final mz = await StorageService.getUnlockedGameLevel('maze');
+    final ct = await StorageService.getUnlockedGameLevel('counting');
     final lastIsland = await StorageService.getLastVisitedIsland();
     final chests = await StorageService.getOpenedChests();
     final missionState = await StorageService.getDailyMissionsState();
@@ -261,6 +276,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         _balloonLevel = bl;
         _quizLevel = qz;
         _mazeLevel = mz;
+        _countingLevel = ct;
         _selectedIslandRoute = lastIsland;
         _openedChests = chests;
         _dailyMissionsCompleted = missionState.completedCount;
@@ -442,6 +458,8 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         return _quizLevel >= 3;
       case 'maze':
         return _mazeLevel >= 3;
+      case 'counting':
+        return _countingLevel >= 3;
       default:
         return false;
     }
@@ -465,6 +483,8 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         return '📖 4 Cerita';
       case 'dictionary':
         return '📚 52 Kata';
+      case 'counting':
+        return _countingLevel >= 3 ? '👑 Master ⭐' : 'Tingkat $_countingLevel ${_countingLevel > 1 ? "⭐" : ""}';
       default:
         return 'Tingkat 1';
     }
@@ -1257,7 +1277,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
   // 1. ADVENTURE MAP VIEW (LIVING ARCHIPELAGO)
   // ==========================================
   Widget _buildAdventureMapView() {
-    const mapCanvasHeight = 1960.0;
+    final mapCanvasHeight = math.max(1960.0, 80.0 + _islands.length * 225.0 + 160.0);
 
     List<Color> mapSkyColors;
     if (_effectiveTimeOfDay == 'night') {
