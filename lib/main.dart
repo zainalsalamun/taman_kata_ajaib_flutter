@@ -22,6 +22,7 @@ import 'screens/sticker_playground_screen.dart';
 import 'screens/storybook_screen.dart';
 import 'screens/maze_screen.dart';
 import 'screens/dictionary_screen.dart';
+import 'screens/counting_screen.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
@@ -224,6 +225,8 @@ class _MainTabletScreenState extends State<MainTabletScreen> {
         _mascotText = 'Pandu Miko di labirin untuk menjemput huruf rahasia!';
       } else if (route == 'dictionary') {
         _mascotText = 'Buka kamus bergambar dan dengarkan bunyinya bersama Miko!';
+      } else if (route == 'counting') {
+        _mascotText = 'Ayo berhitung angka, penjumlahan, dan pengurangan bersama Miko!';
       }
     });
   }
@@ -428,6 +431,11 @@ class _MainTabletScreenState extends State<MainTabletScreen> {
         );
       case 'dictionary':
         return DictionaryScreen(
+          onVictory: _addStars,
+          onBack: () => _navigateTo('map'),
+        );
+      case 'counting':
+        return CountingScreen(
           onVictory: _addStars,
           onBack: () => _navigateTo('map'),
         );
