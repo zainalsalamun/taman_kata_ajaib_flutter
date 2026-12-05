@@ -1,12 +1,12 @@
 # Taman Kata Ajaib
 
-**Taman Kata Ajaib** adalah aplikasi game edukasi interaktif berbasis Flutter yang dirancang khusus untuk membantu anak-anak usia dini (PAUD, TK & SD Awal / 3–8 tahun) belajar membaca, menulis huruf besar & kecil, mengenal fonik, menyusun suku kata, membaca buku dongeng bersuara, dan memperkaya kosakata bahasa Indonesia dengan cara yang menyenangkan, aman, dan 100% bebas iklan.
+**Taman Kata Ajaib** adalah aplikasi game edukasi **Calistung (Baca, Tulis, Hitung)** interaktif berbasis Flutter yang dirancang khusus untuk membantu anak-anak usia dini (PAUD, TK & SD Awal / 3–8 tahun) belajar membaca, menulis huruf besar & kecil, berhitung angka & operasi dasar, mengenal fonik, menyusun suku kata & kalimat S-P-O, membaca buku dongeng bersuara, dan memperkaya kosakata bahasa Indonesia dengan cara yang menyenangkan, aman, dan 100% bebas iklan.
 
 ---
 
-## 🏝️ 8 Pulau Petualangan & Wahana Belajar Utama
+## 🏝️ 9 Pulau Petualangan & Wahana Belajar Utama
 
-Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinamis (Siang, Senja, Malam), kapal layar beranimasi, peti harta karun harian, dan 8 wahana belajar bertingkat:
+Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinamis (Siang, Senja, Malam), kapal layar beranimasi, peti harta karun harian, **Xilofon Pelangi Suku Kata**, dan 9 wahana belajar bertingkat:
 
 ### 1. Dermaga Jejak Huruf (Letter, Number & Shape Tracing) — *Usia 3–5 Tahun*
 * **3 Sub-Mode Alfabet (Tingkat 1)**:
@@ -16,21 +16,25 @@ Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinami
 * **Tingkat 2 (Angka `1–10`) & Tingkat 3 (Bentuk Geometri)**: Menulis angka dan menggambar bentuk dasar (Lingkaran, Segitiga, Persegi, Bintang, Hati).
 * **Mode Panduan vs Mode Mandiri**: Dilengkapi garis bantu 3 baris (*kindergarten ruling*) serta 7 pilihan **Kuas Ajaib** (termasuk *Kuas Pelangi* dan *Pena Bintang Glitter*).
 
-### 2. Pelabuhan Kereta Kata (Syllable Train) — *Usia 5–7 Tahun*
+### 2. Pelabuhan Kereta Kata (Syllable Train & S-P-O Sentence Builder) — *Usia 5–7 Tahun*
 * Belajar menyusun potongan gerbong suku kata menjadi kata utuh:
   * **Tingkat 1**: Kata 2 suku kata terbuka (`BO` + `LA` = `BOLA`).
   * **Tingkat 2**: Kata 3–4 suku kata (`SE` + `PE` + `DA`, `MA` + `TA` + `HA` + `RI`).
   * **Tingkat 3**: Suku kata tertutup dan bunyi sengau `NG` / diftong (`BIN` + `TANG`, `KU` + `CING`, `HA` + `RI` + `MAU`).
+* **Mode Kalimat S-P-O (`🌉 Kalimat S-P-O`)**: Menyusun 3 gerbong kalimat cerita lengkap (Subjek + Predikat + Objek).
+* Terintegrasi dengan **Kata Khusus Orang Tua** (*Custom Words Creator*).
 
 ### 3. Puncak Balon Ajaib (Word Balloons) — *Usia 6–8 Tahun*
 * Mencocokkan dan meletuskan balon kata yang terbang sesuai gambar dan konteks (Tingkat 1: Kata Benda, Tingkat 2: Kata Kerja & Sifat, Tingkat 3: Kosakata Alam & Sekitar).
 
-### 4. Kuil Sentuh Pintar & Tantangan Kilat 60 Detik (Smart Quiz & Speed Rush) — *Semua Usia*
+### 4. Kuil Sentuh Pintar, Tebak Rima, Latih Kata Sulit & Tantangan Kilat — *Semua Usia*
 * **Kuis Multi-Tingkat**: Identifikasi gambar objek (Tingkat 1), analisis fonik huruf awal & jumlah suku kata (Tingkat 2), serta teka-teki logika deskriptif (Tingkat 3).
+* **Tebak Rima (`🎵`)**: Melatih kepekaan fonologis mengenali bunyi akhir kata yang berima.
+* **Latih Kata Sulit (`💪 Adaptive Review`)**: Mengulang otomatis kata-kata yang sempat keliru saat anak bermain di berbagai pulau.
 * **Tantangan Kilat 60 Detik (*Speed Rush*)**: Mode berpacu dengan waktu dan *combo streak* untuk melatih refleks membaca cepat.
 
 ### 5. Taman Kreasi Stiker (Sticker Playground) — *Kreativitas*
-* Kanvas interaktif dengan 3 tema latar (**Kebun Ceria**, **Samudra Biru**, **Galaksi Angkasa**) tempat anak menempel, menggeser, memperbesar, dan membunyikan koleksi stiker yang telah dibuka.
+* Kanvas interaktif dengan 3 tema latar (**Kebun Ceria**, **Samudra Biru**, **Galaksi Angkasa**) tempat anak menempel, menggeser, memperbesar, membunyikan stiker, serta fitur **📸 Potret Karya PNG** beresolusi tinggi.
 
 ### 6. Lembah Labirin Kata (Word Maze) — *Usia 4–7 Tahun*
 * Memandu maskot Miko menyusuri labirin untuk menjemput urutan huruf (Tingkat 1), 2 suku kata (Tingkat 2), dan 3 suku kata (Tingkat 3) menuju peti harta karun.
@@ -38,19 +42,29 @@ Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinami
 ### 7. Kastil Dongeng Ajaib (Interactive Storybook) — *Membaca Cerita*
 * Perpustakaan buku cerita bergambar dengan fitur **Narasi Karaoke** (penyorotan kata demi kata saat dibacakan), objek ilustrasi yang bisa disentuh, serta **Kuis Pemahaman Bacaan** di akhir cerita.
 
-### 8. Perpustakaan Kamus Ajaib & Flashcard 3D (Visual Dictionary) — *50+ Kosakata*
-* Eksplorasi puluhan kosakata bergambar lintas kategori dengan filter alfabet `A–Z`, pemecah suku kata bersuara, contoh kalimat, serta mode **Kartu Pintar (Flashcard 3D)** yang bisa dibalik dan diacak.
+### 8. Perpustakaan Kamus Ajaib, Flashcard 3D & Memori Kembar — *50+ Kosakata*
+* Eksplorasi puluhan kosakata bergambar lintas kategori dengan filter alfabet `A–Z`, pemecah suku kata bersuara, opsi **Ejaan Berwarna ramah disleksia**, contoh kalimat, mode **Kartu Pintar (Flashcard 3D)**, serta mini-game **🧠 Memori Kembar** (*sight-word memory match*).
+
+### 9. Pulau Berhitung Ajaib (Calistung Early Math) — *Usia 4–7 Tahun*
+* Wahana matematika awal 3 tingkat bertahap dengan interaksi sentuh-untuk-menghitung bersuara (*1-to-1 correspondence*):
+  * **Tingkat 1 (`🔢 Hitung 1–10`)**: Menghitung benda visual satu per satu sambil mendengar angka diucapkan lantang (`Satu`, `Dua`, ... `Sepuluh`).
+  * **Tingkat 2 (`➕ Penjumlahan Ceria`)**: Menjumlahkan dua keranjang objek bergambar hingga 10.
+  * **Tingkat 3 (`➖ Pengurangan Ceria`)**: Pengurangan visual dengan tanda silang objek yang diambil sehingga anak mudah melihat sisa benda.
 
 ---
 
 ## 🌟 Fitur Pendukung, Gamifikasi & Zona Orang Tua
 
+* **👨‍👩‍👧‍👦 Multi-Profil Anak (3 Slot: Kakak & Adik)**: Progres bintang, level, trofi, kata sulit, dan aksesori tersimpan terpisah untuk hingga 3 anak di satu perangkat.
+* **👑 Aksesori Dress-Up Avatar**: 6 aksesori karakter (Mahkota Emas, Topi Sarjana, Pita Ajaib, Bintang Kejora, Topi Penyihir) yang bisa dipilih anak.
+* **🎹 Xilofon Pelangi Suku Kata**: Alat musik fonik 8 nada (C5–C6) di Peta Utama dengan mode **Irama Kata** & **Musik Bebas**.
+* **🌈 Mode Ejaan Suku Kata Berwarna (Ramah Disleksia)**: Pemecah suku kata bahasa Indonesia otomatis di Buku Dongeng dan Kamus Ajaib.
 * **🎙️ Suaraku Ajaib (Voice Recording & Galeri Suara)**: Anak dapat merekam suaranya sendiri saat menirukan pelafalan huruf atau kata dan mendengarkannya kembali di Galeri Suara.
 * **📅 Misi Harian & Runtutan Belajar 7 Hari (*Daily Missions & 7-Day Streak*)**: 3 misi harian otomatis dengan hadiah bintang ekstra dan Peti Emas Mingguan.
 * **🎡 Roda Hadiah Harian (*Daily Reward Spin*)**: Hadiah bintang dan stiker kejutan setiap hari saat membuka aplikasi.
-* **🏆 Galeri Trofi & 📜 Piagam Kelulusan Juara**: Lemari piala interaktif (20+ trofi pencapaian) serta Sertifikat Digital bernama profil anak.
-* **🔒 Zona Orang Tua (*Parental Gate*) & Pengatur Waktu Layar (*Screen Time Limiter*)**:
-  * Dilindungi soal matematika untuk melihat **Rapor Belajar Anak**, **Lemari Trofi**, **Galeri Rekaman Suara**, pengaturan suara/kecepatan bicara TTS, serta pembatas waktu bermain otomatis (*Rest Time Reminder*).
+* **🏆 Galeri Trofi & 📜 Piagam Kelulusan Juara**: Lemari piala interaktif (30+ trofi pencapaian) serta Sertifikat Digital bernama profil anak.
+* **🔒 Zona Orang Tua (*Parental Gate*), Kata Khusus & Backup/Restore JSON**:
+  * Dilindungi soal matematika untuk melihat **Rapor Belajar Anak**, **Diagnostik Kata Perlu Dilatih**, **Pembuat Kata Khusus Orang Tua**, **Backup & Restore JSON Offline**, **Lemari Trofi**, **Galeri Rekaman Suara**, pengaturan suara/kecepatan bicara TTS, serta pembatas waktu bermain otomatis (*Rest Time Reminder*).
 * **🎨 Grafis Vektor Mandiri (*Custom Canvas Painter*) & Offline-First**: Seluruh ilustrasi objek, karakter, dan efek kembang api digambar secara prosedural dengan `CustomPainter`, tajam di segala ukuran layar (Mobile & Tablet, Portrait & Landscape) dan berjalan 100% tanpa internet.
 
 ---
@@ -75,8 +89,9 @@ lib/
 │   ├── quiz_screen.dart                     # Wahana kuis sentuh pintar & mode kilat 60 detik
 │   ├── maze_screen.dart                     # Wahana labirin kata (Tingkat 1-3)
 │   ├── storybook_screen.dart                # Wahana buku dongeng karaoke & kuis bacaan
-│   ├── dictionary_screen.dart               # Wahana kamus bergambar & flashcard 3D
-│   └── sticker_playground_screen.dart       # Kanvas kreasi taman stiker
+│   ├── dictionary_screen.dart               # Wahana kamus bergambar, flashcard 3D & memori kembar
+│   ├── counting_screen.dart                 # Wahana Pulau Berhitung Ajaib (Hitung 1-10, +, -)
+│   └── sticker_playground_screen.dart       # Kanvas kreasi taman stiker & potret karya PNG
 ├── services/
 │   ├── audio_service.dart                   # Layanan efek suara, BGM & Text-to-Speech (id-ID)
 │   ├── storage_service.dart                 # Penyimpanan progres lokal (SharedPreferences)
@@ -97,6 +112,7 @@ lib/
     ├── rest_time_dialog.dart                # Pengingat istirahat batas waktu layar
     ├── settings_dialog.dart                 # Pengaturan BGM, suara Miko, kecepatan bicara & profil
     ├── sticker_album_dialog.dart            # Toko penukaran bintang & koleksi stiker
+    ├── syllable_xylophone_dialog.dart       # Xilofon Pelangi Suku Kata & Musik Bebas
     ├── trophy_showcase_dialog.dart          # Galeri piala prestasi anak
     ├── ui_header.dart                       # Header navigasi utama, bintang & pintasan
     ├── vector_illustrations.dart            # Ilustrasi vektor CustomPainter untuk objek & maskot
