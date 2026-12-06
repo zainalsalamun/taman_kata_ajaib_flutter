@@ -868,7 +868,7 @@ class StorageService {
     await prefs.setInt(_pKey(_keyBalloonIndex, slot), 0);
     await prefs.setInt(_pKey(_keyQuizIndex, slot), 0);
 
-    for (final game in ['train', 'balloon', 'quiz', 'tracing']) {
+    for (final game in ['train', 'balloon', 'quiz', 'tracing', 'maze', 'counting']) {
       await prefs.setInt(_pKey('taman_kata_${game}_current_level', slot), 1);
       await prefs.setInt(_pKey('taman_kata_${game}_l1_index', slot), 0);
       await prefs.setInt(_pKey('taman_kata_${game}_l2_index', slot), 0);
@@ -902,7 +902,7 @@ class StorageService {
     await prefs.setString(_pKey(_keyLearnedWords, slot), jsonEncode([]));
     await prefs.setString(_pKey(_keyNeedsPracticeWords, slot), jsonEncode([]));
 
-    for (final game in ['train', 'balloon', 'quiz', 'tracing']) {
+    for (final game in ['train', 'balloon', 'quiz', 'tracing', 'maze', 'counting']) {
       await prefs.setInt(_pKey('taman_kata_${game}_current_level', slot), 1);
       await prefs.setInt(_pKey('taman_kata_${game}_unlocked_level', slot), 1);
       await prefs.setInt(_pKey('taman_kata_${game}_l1_index', slot), 0);
