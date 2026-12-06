@@ -204,6 +204,30 @@ const List<TrophyDef> _allTrophies = [
     glowColor: Color(0xFFEA580C),
   ),
   TrophyDef(
+    id: 'counting_l1',
+    title: 'Juara Hitung 1-10',
+    icon: '🔢',
+    island: 'Berhitung Ajaib',
+    desc: 'Tamat Tingkat 1: Hitung benda 1 sampai 10 secara visual',
+    glowColor: Color(0xFF10B981),
+  ),
+  TrophyDef(
+    id: 'counting_l2',
+    title: 'Ahli Penjumlahan Ceria',
+    icon: '➕',
+    island: 'Berhitung Ajaib',
+    desc: 'Tamat Tingkat 2: Penjumlahan bergambar hingga 10',
+    glowColor: Color(0xFF0284C7),
+  ),
+  TrophyDef(
+    id: 'counting_l3',
+    title: 'Mahkota Master Berhitung',
+    icon: '👑',
+    island: 'Berhitung Ajaib',
+    desc: 'Tamat Tingkat 3: Pengurangan ceria & logika jumlah',
+    glowColor: Color(0xFF059669),
+  ),
+  TrophyDef(
     id: 'voice_first_star',
     title: 'Bintang Suara Pertama',
     icon: '🎙️',
@@ -282,6 +306,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
   int _balloonLevel = 1;
   int _quizLevel = 1;
   int _mazeLevel = 1;
+  int _countingLevel = 1;
   int _tracingIndex = 0;
   int _storiesCount = 0;
   int _stickersCount = 0;
@@ -307,6 +332,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
     final blLvl = await StorageService.getUnlockedGameLevel('balloon');
     final qzLvl = await StorageService.getUnlockedGameLevel('quiz');
     final mzLvl = await StorageService.getUnlockedGameLevel('maze');
+    final ctLvl = await StorageService.getUnlockedGameLevel('counting');
     final trcIdx = await StorageService.getTracingIndex();
     final stories = await StorageService.getCompletedStories();
     final stickers = await StorageService.getUnlockedStickers();
@@ -330,6 +356,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
         _balloonLevel = blLvl;
         _quizLevel = qzLvl;
         _mazeLevel = mzLvl;
+        _countingLevel = ctLvl;
         _tracingIndex = trcIdx;
         _storiesCount = stories.length;
         _stickersCount = stickers.length;
@@ -1698,6 +1725,17 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
                   detail: 'Logika arah & urutan fonem kata.',
                   color: const Color(0xFFFFEDD5),
                   borderColor: const Color(0xFFFED7AA),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildIslandProgressCard(
+                  title: 'Pulau Berhitung Ajaib',
+                  icon: '🔢',
+                  levelInfo: 'Tingkat $_countingLevel dari 3',
+                  detail: 'Berhitung 1–10, tambah & kurang.',
+                  color: const Color(0xFFD1FAE5),
+                  borderColor: const Color(0xFF6EE7B7),
                 ),
               ),
             ],
