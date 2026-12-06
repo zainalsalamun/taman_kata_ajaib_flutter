@@ -48,8 +48,8 @@ class _UiHeaderState extends State<UiHeader> {
     final isNarrow = screenWidth < 480;
 
     final headerHeight = isNarrow ? 56.0 : (isMobile ? 60.0 : 64.0);
-    final buttonSize = isNarrow ? 32.0 : (isMobile ? 36.0 : 40.0);
-    final iconSize = isNarrow ? 16.0 : (isMobile ? 18.0 : 20.0);
+    final buttonSize = isMobile ? 48.0 : 40.0;
+    final iconSize = isMobile ? 22.0 : 20.0;
     final buttonSpacing = isNarrow ? 4.0 : (isMobile ? 6.0 : 8.0);
 
     return Container(
@@ -68,7 +68,7 @@ class _UiHeaderState extends State<UiHeader> {
       child: Row(
         children: [
           // Left: Home + Mascot
-          if (isNarrow)
+          if (isMobile)
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -80,6 +80,7 @@ class _UiHeaderState extends State<UiHeader> {
                 ),
                 SizedBox(width: buttonSpacing),
                 GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () {
                     if (widget.onAvatarPressed != null) {
                       widget.onAvatarPressed!();
@@ -155,13 +156,24 @@ class _UiHeaderState extends State<UiHeader> {
           SizedBox(width: buttonSpacing),
 
           // Right: Action Buttons (Stars, Sound, Music, Stickers, Dictionary, Parental Gate)
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: _buildRightActionButtons(isNarrow, isMobile, buttonSize, iconSize, buttonSpacing),
+          if (isMobile)
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                primary: false,
+                child: _buildRightActionButtons(
+                  isNarrow, isMobile, buttonSize, iconSize, buttonSpacing,
+                ),
+              ),
+            )
+          else
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: _buildRightActionButtons(isNarrow, isMobile, buttonSize, iconSize, buttonSpacing),
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -225,7 +237,11 @@ class _UiHeaderState extends State<UiHeader> {
         // Stars Badge (Tappable to also open Trophy Room!)
         GestureDetector(
           onTap: widget.onTrophyPressed,
+          behavior: HitTestBehavior.opaque,
           child: Container(
+            constraints: isMobile
+                ? const BoxConstraints(minWidth: 48, minHeight: 48)
+                : null,
             padding: EdgeInsets.symmetric(
               horizontal: isNarrow ? 8 : (isMobile ? 10 : 12),
               vertical: isNarrow ? 4 : 6,
@@ -345,6 +361,7 @@ class _UiHeaderState extends State<UiHeader> {
     double size = 40,
   }) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         width: size,
