@@ -1576,46 +1576,46 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                 const SizedBox(height: 4),
 
                 // Play / Explore Button
-                GestureDetector(
-                  onTap: () {
+                TextButton(
+                  onPressed: () {
                     HapticFeedback.heavyImpact();
                     _audio.playSfx('whoosh');
                     _audio.speak('Ayo berpetualang di ${island.title}!');
                     widget.onSelectGame(island.route);
                   },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    decoration: BoxDecoration(
-                      gradient: isSelected
-                          ? const LinearGradient(colors: [Color(0xFF22C55E), Color(0xFF15803D)])
-                          : const LinearGradient(colors: [Color(0xFF0284C7), Color(0xFF0369A1)]),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0x20000000), blurRadius: 4, offset: Offset(0, 2)),
-                      ],
+                  style: TextButton.styleFrom(
+                    minimumSize: Size(double.infinity, isSelected ? 52 : 28),
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    tapTargetSize: isSelected
+                        ? MaterialTapTargetSize.padded
+                        : MaterialTapTargetSize.shrinkWrap,
+                    backgroundColor: isSelected
+                        ? const Color(0xFF166534)
+                        : const Color(0xFF0369A1),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isSelected ? Icons.play_arrow_rounded : Icons.explore_rounded,
-                            color: Colors.white,
-                            size: 14,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            isSelected ? 'Mulai Main' : 'Pilih',
-                            style: GoogleFonts.fredoka(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        isSelected ? Icons.play_arrow_rounded : Icons.explore_rounded,
+                        size: isSelected ? 24 : 14,
                       ),
-                    ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          isSelected ? 'Lanjut bermain' : 'Pilih',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.fredoka(
+                            fontSize: isSelected ? 16 : 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
