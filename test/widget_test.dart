@@ -46,6 +46,33 @@ void main() {
       }
     });
 
+    test('Counting Island 3 levels have valid math answers inside choices', () {
+      final l1 = GameRepository.getCountingQuestions(1);
+      final l2 = GameRepository.getCountingQuestions(2);
+      final l3 = GameRepository.getCountingQuestions(3);
+
+      expect(l1.length, 10);
+      expect(l2.length, 10);
+      expect(l3.length, 10);
+
+      for (final q in l1) {
+        expect(q.type, 'count');
+        expect(q.answer, q.firstCount);
+        expect(q.choices.contains(q.answer), true);
+      }
+      for (final q in l2) {
+        expect(q.type, 'add');
+        expect(q.answer, q.firstCount + q.secondCount);
+        expect(q.choices.contains(q.answer), true);
+      }
+      for (final q in l3) {
+        expect(q.type, 'subtract');
+        expect(q.answer, q.firstCount - q.secondCount);
+        expect(q.choices.contains(q.answer), true);
+      }
+      expect(GameRepository.numberToIndonesianWord(7), 'Tujuh');
+    });
+
     test('TrophyRepository includes all new milestone trophies', () {
       final ids = TrophyRepository.allTrophies.map((t) => t.id).toSet();
       expect(ids.contains('tracing_lowercase_master'), true);
@@ -55,6 +82,10 @@ void main() {
       expect(ids.contains('memory_match_master'), true);
       expect(ids.contains('rhyme_master'), true);
       expect(ids.contains('xylophone_maestro'), true);
+      expect(ids.contains('counting_l1'), true);
+      expect(ids.contains('counting_l2'), true);
+      expect(ids.contains('counting_l3'), true);
+      expect(ids.contains('counting_master'), true);
     });
   });
 
