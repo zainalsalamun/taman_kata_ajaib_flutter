@@ -98,7 +98,7 @@ class _AchievementCertificateDialogState
 
     // Check island levels
     int mastered = 0;
-    for (final game in ['tracing', 'train', 'balloon', 'quiz', 'maze']) {
+    for (final game in ['tracing', 'train', 'balloon', 'quiz', 'maze', 'counting']) {
       final lvl = await StorageService.getUnlockedGameLevel(game);
       if (lvl >= 3) mastered++;
     }
