@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'feature_icon.dart';
 import 'vector_illustrations.dart';
 import 'child_avatar_widget.dart';
 import '../services/audio_service.dart';
@@ -229,7 +230,7 @@ class _UiHeaderState extends State<UiHeader> {
             onTap: widget.onTrophyPressed!,
             bgColor: const Color(0xFFFEF08A),
             size: buttonSize,
-            child: Text('🏆', style: TextStyle(fontSize: iconSize - 2)),
+            child: FeatureIcon.trophies.buildIcon(iconSize, showSemanticLabel: true),
           ),
           SizedBox(width: buttonSpacing),
         ],
@@ -323,7 +324,7 @@ class _UiHeaderState extends State<UiHeader> {
             onTap: widget.onDictionaryPressed!,
             bgColor: const Color(0xFFE0F2FE),
             size: buttonSize,
-            child: Text('📚', style: TextStyle(fontSize: iconSize - 2)),
+            child: FeatureIcon.dictionary.buildIcon(iconSize, showSemanticLabel: true),
           ),
           SizedBox(width: buttonSpacing),
         ],
@@ -334,11 +335,7 @@ class _UiHeaderState extends State<UiHeader> {
             onTap: widget.onSettingsPressed!,
             bgColor: const Color(0xFFF3E8FF),
             size: buttonSize,
-            child: Icon(
-              Icons.settings_rounded,
-              size: iconSize + 1,
-              color: const Color(0xFF7E22CE),
-            ),
+            child: FeatureIcon.settings.buildIcon(iconSize, showSemanticLabel: true),
           ),
           SizedBox(width: buttonSpacing),
         ],
