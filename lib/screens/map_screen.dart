@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../widgets/feature_icon.dart';
 import '../widgets/vector_illustrations.dart';
 import '../widgets/child_avatar_widget.dart';
 import '../widgets/daily_missions_dialog.dart';
@@ -663,7 +664,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Text('🏆', style: TextStyle(fontSize: 14)),
+                                        FeatureIcon.trophies.buildIcon(18),
                                         if (!isCompact) ...[
                                           const SizedBox(width: 4),
                                           Text(
@@ -745,7 +746,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Text('📚', style: TextStyle(fontSize: 14)),
+                                      FeatureIcon.dictionary.buildIcon(18),
                                       if (!isCompact) ...[
                                         const SizedBox(width: 4),
                                         Text(
@@ -870,7 +871,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Text('⚙️', style: TextStyle(fontSize: 14)),
+                                        FeatureIcon.settings.buildIcon(18),
                                         if (!isCompact) ...[
                                           const SizedBox(width: 4),
                                           Text(
@@ -967,7 +968,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('⭐', style: TextStyle(fontSize: 20)),
+                      const VectorIconWidget(icon: 'star', size: 20),
                       const SizedBox(width: 8),
                       Text(
                         _bonusToastMessage!,
