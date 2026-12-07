@@ -414,6 +414,7 @@ class _StorybookScreenState extends State<StorybookScreen> with TickerProviderSt
       context: context,
       barrierDismissible: false,
       builder: (_) => VictoryDialog(
+        rewardStars: totalReward,
         title: 'Tamat! Kamu Juara Dongeng!',
         subtitle: 'Hebat! Kamu berhasil membaca seluruh cerita "${_selectedBook?.title}" dan menjawab kuis pemahaman dengan gemilang!\nKamu mendapatkan +$totalReward Bintang Juara!',
         onNext: () {
