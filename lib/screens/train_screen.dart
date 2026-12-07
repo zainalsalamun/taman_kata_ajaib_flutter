@@ -187,7 +187,8 @@ class _TrainScreenState extends State<TrainScreen>
 
             if (hasMoreInLevel) {
               // Regular word/sentence victory
-              widget.onVictory(_isSentenceMode ? 4 : 3);
+              final rewardStars = _isSentenceMode ? 4 : 3;
+              widget.onVictory(rewardStars);
               final solvedWord = _current.word;
               if (_isSentenceMode) {
                 await StorageService.addTrophy('train_sentence_master');
@@ -198,11 +199,12 @@ class _TrainScreenState extends State<TrainScreen>
                 context: context,
                 barrierDismissible: false,
                 builder: (_) => VictoryDialog(
+                  rewardStars: rewardStars,
                   title: _isSentenceMode
                       ? '🌉 Kalimat "$solvedWord"!'
                       : 'Hebat! Kata "$solvedWord"!',
                   subtitle: _isSentenceMode
-                      ? 'Kereta kalimat meluncur membawa cerita: "$solvedWord"!\nKamu dapat +4 Bintang Juara!'
+                      ? 'Kereta kalimat meluncur membawa cerita: "$solvedWord"!\nKamu dapat +$rewardStars Bintang Juara!'
                       : 'Kereta meluncur membawa kata $solvedWord!',
                   onNext: () {
                     setState(() {
@@ -218,16 +220,18 @@ class _TrainScreenState extends State<TrainScreen>
               );
             } else if (_isSentenceMode) {
               // Completed all 10 sentences!
-              widget.onVictory(20);
+              const rewardStars = 20;
+              widget.onVictory(rewardStars);
               await StorageService.addTrophy('train_sentence_master');
               if (!mounted) return;
               showDialog(
                 context: context,
                 barrierDismissible: false,
                 builder: (_) => VictoryDialog(
+                  rewardStars: rewardStars,
                   title: '👑 Master Jembatan Kalimat!',
                   subtitle:
-                      'Luar biasa! Kamu berhasil menyusun seluruh 10 gerbong kalimat cerita (Subjek + Predikat + Objek)!\nBonus +20 Bintang Juara!',
+                      'Luar biasa! Kamu berhasil menyusun seluruh 10 gerbong kalimat cerita (Subjek + Predikat + Objek)!\nBonus +$rewardStars Bintang Juara!',
                   onNext: () {
                     setState(() {
                       _currentIndex = 0;
@@ -314,82 +318,80 @@ class _TrainScreenState extends State<TrainScreen>
   }
 
   Widget _buildTargetBanner() {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerRight,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFF86EFAC), width: 3),
-          boxShadow: const [
-            BoxShadow(color: Color(0xFF4ADE80), offset: Offset(0, 4)),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ObjectIllustrationWidget(
-              illustrationKey: _current.illustrationKey,
-              size: 42,
-            ),
-            const SizedBox(width: 12),
-            Text(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFF86EFAC), width: 3),
+        boxShadow: const [
+          BoxShadow(color: Color(0xFF4ADE80), offset: Offset(0, 4)),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ObjectIllustrationWidget(
+            illustrationKey: _current.illustrationKey,
+            size: 42,
+          ),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
               _current.word,
               style: GoogleFonts.nunito(
-                fontSize: 22,
+                fontSize: _isSentenceMode ? 18 : 22,
                 fontWeight: FontWeight.w900,
                 color: const Color(0xFF166534),
-                letterSpacing: 2,
+                letterSpacing: _isSentenceMode ? 0.5 : 2,
               ),
             ),
-            const SizedBox(width: 10),
-            GestureDetector(
-              onTap: () {
-                HapticFeedback.lightImpact();
-                _audio.speak('Susun kata ${_current.word}!');
-              },
-              child: Container(
-                padding: const EdgeInsets.all(7),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFDE047),
-                  shape: BoxShape.circle,
+          ),
+          const SizedBox(width: 10),
+          GestureDetector(
+            onTap: () {
+              HapticFeedback.lightImpact();
+              _audio.speak('Susun kata ${_current.word}!');
+            },
+            child: Container(
+              padding: const EdgeInsets.all(7),
+              decoration: const BoxDecoration(
+                color: Color(0xFFFDE047),
+                shape: BoxShape.circle,
+              ),
+              child: const VectorIconWidget(
+                  icon: 'speaker',
+                  size: 16,
+                  color: Color(0xFF854D0E)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (ctx) => VoiceRecordDialog(
+                  recordingKey: 'train_${_current.word}',
+                  wordOrLetter: _current.word,
+                  displayLabel: 'Kata ${_current.word}',
+                  category: 'Suku Kata',
+                  illustrationKey: _current.illustrationKey,
+                  phoneticTip: 'Susun kata ${_current.word}!',
+                  onBonusStars: (b) => widget.onVictory(b),
                 ),
-                child: const VectorIconWidget(
-                    icon: 'speaker',
-                    size: 16,
-                    color: Color(0xFF854D0E)),
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3E8FF),
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFD8B4FE), width: 1.5),
               ),
+              child: const Text('🎙️', style: TextStyle(fontSize: 14)),
             ),
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (ctx) => VoiceRecordDialog(
-                    recordingKey: 'train_${_current.word}',
-                    wordOrLetter: _current.word,
-                    displayLabel: 'Kata ${_current.word}',
-                    category: 'Suku Kata',
-                    illustrationKey: _current.illustrationKey,
-                    phoneticTip: 'Susun kata ${_current.word}!',
-                    onBonusStars: (b) => widget.onVictory(b),
-                  ),
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3E8FF),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFD8B4FE), width: 1.5),
-                ),
-                child: const Text('🎙️', style: TextStyle(fontSize: 14)),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -703,33 +705,25 @@ class _TrainScreenState extends State<TrainScreen>
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Column(
           children: [
-            // Top Bar: Ribbon + Mode Pill + Target Banner
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (!_isSentenceMode) ...[
-                          LevelSelectorRibbon(
-                            currentLevel: _currentLevel,
-                            unlockedLevel: _unlockedLevel,
-                            onSelectLevel: _switchLevel,
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        _buildTrainModePill(),
-                      ],
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!_isSentenceMode) ...[
+                    LevelSelectorRibbon(
+                      currentLevel: _currentLevel,
+                      unlockedLevel: _unlockedLevel,
+                      onSelectLevel: _switchLevel,
                     ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _buildTargetBanner(),
-              ],
+                    const SizedBox(width: 6),
+                  ],
+                  _buildTrainModePill(),
+                ],
+              ),
             ),
+            const SizedBox(height: 8),
+            _buildTargetBanner(),
             const SizedBox(height: 12),
 
             // Train on track (scaled to phone width)
