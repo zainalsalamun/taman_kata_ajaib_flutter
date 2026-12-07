@@ -268,7 +268,8 @@ class _CountingScreenState extends State<CountingScreen>
     }
 
     // Standard single question victory
-    widget.onVictory(3);
+    const rewardStars = 3;
+    widget.onVictory(rewardStars);
     final nextIdx = _currentIndex + 1;
     await StorageService.saveGameLevelIndex('counting', _currentLevel, nextIdx);
     if (!mounted) return;
@@ -288,8 +289,9 @@ class _CountingScreenState extends State<CountingScreen>
       context: context,
       barrierDismissible: false,
       builder: (_) => VictoryDialog(
+        rewardStars: rewardStars,
         title: 'Pintar Berhitung!',
-        subtitle: '$eqSummary — Kamu dapat +3 Bintang!',
+        subtitle: '$eqSummary — Kamu dapat +$rewardStars Bintang!',
         onNext: () {
           Navigator.of(context).pop();
           setState(() {
