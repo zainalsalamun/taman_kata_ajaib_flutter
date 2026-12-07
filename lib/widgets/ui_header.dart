@@ -156,7 +156,18 @@ class _UiHeaderState extends State<UiHeader> {
 
           SizedBox(width: buttonSpacing),
 
-          // Right: Action Buttons (Stars, Sound, Music, Stickers, Dictionary, Parental Gate)
+          // Dictionary
+          if (widget.onDictionaryPressed != null) ...[
+            _buildRoundButton(
+              onTap: widget.onDictionaryPressed!,
+              bgColor: const Color(0xFFE0F2FE),
+              size: buttonSize,
+              child: FeatureIcon.dictionary.buildIcon(iconSize, showSemanticLabel: true),
+            ),
+            SizedBox(width: buttonSpacing),
+          ],
+
+          // Remaining header actions
           if (isMobile)
             Expanded(
               child: SingleChildScrollView(
@@ -317,17 +328,6 @@ class _UiHeaderState extends State<UiHeader> {
           child: VectorIconWidget(icon: 'stickers', size: iconSize, color: const Color(0xFFBE185D)),
         ),
         SizedBox(width: buttonSpacing),
-
-        // Dictionary
-        if (widget.onDictionaryPressed != null) ...[
-          _buildRoundButton(
-            onTap: widget.onDictionaryPressed!,
-            bgColor: const Color(0xFFE0F2FE),
-            size: buttonSize,
-            child: FeatureIcon.dictionary.buildIcon(iconSize, showSemanticLabel: true),
-          ),
-          SizedBox(width: buttonSpacing),
-        ],
 
         // Settings (Pengaturan Suara & Audio)
         if (widget.onSettingsPressed != null) ...[
