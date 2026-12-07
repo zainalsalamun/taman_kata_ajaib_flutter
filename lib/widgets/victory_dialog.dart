@@ -9,12 +9,14 @@ import 'interactive_fireworks.dart';
 class VictoryDialog extends StatefulWidget {
   final String title;
   final String subtitle;
+  final int rewardStars;
   final VoidCallback onNext;
 
   const VictoryDialog({
     super.key,
     required this.title,
     required this.subtitle,
+    required this.rewardStars,
     required this.onNext,
   });
 
@@ -175,7 +177,7 @@ class _VictoryDialogState extends State<VictoryDialog> with SingleTickerProvider
                         ),
                         const SizedBox(height: 18),
 
-                        // Reward Badge (+3 Stars)
+                        // Reward badge
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                           decoration: BoxDecoration(
@@ -194,7 +196,7 @@ class _VictoryDialogState extends State<VictoryDialog> with SingleTickerProvider
                               const Text('⭐', style: TextStyle(fontSize: 16)),
                               const SizedBox(width: 6),
                               Text(
-                                '+3 Bintang Didapatkan!',
+                                '+${widget.rewardStars} Bintang Didapatkan!',
                                 style: GoogleFonts.fredoka(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
