@@ -523,8 +523,8 @@ class _TrainScreenState extends State<TrainScreen>
 
                       return Container(
                         margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: _isSentenceMode ? 116 : 80,
-                        height: 74,
+                        width: _isSentenceMode ? 128 : 80,
+                        height: _isSentenceMode ? 92 : 74,
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         decoration: BoxDecoration(
                           gradient: isFilled
@@ -544,14 +544,17 @@ class _TrainScreenState extends State<TrainScreen>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             if (roleLabel != null)
-                              Text(
-                                roleLabel,
-                                style: GoogleFonts.fredoka(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: isFilled
-                                      ? const Color(0xFFBAE6FD)
-                                      : const Color(0xFF64748B),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  roleLabel,
+                                  style: GoogleFonts.fredoka(
+                                    fontSize: 25,
+                                    fontWeight: FontWeight.bold,
+                                    color: isFilled
+                                        ? const Color(0xFF082F49)
+                                        : const Color(0xFF334155),
+                                  ),
                                 ),
                               ),
                             FittedBox(
@@ -559,7 +562,7 @@ class _TrainScreenState extends State<TrainScreen>
                               child: Text(
                                 sylText,
                                 style: GoogleFonts.nunito(
-                                  fontSize: _isSentenceMode ? 17 : 22,
+                                  fontSize: _isSentenceMode ? 24 : 22,
                                   fontWeight: FontWeight.w900,
                                   color: isFilled ? Colors.white : const Color(0xFF0284C7),
                                 ),
@@ -611,7 +614,7 @@ class _TrainScreenState extends State<TrainScreen>
                 child: Text(
                   syl,
                   style: GoogleFonts.nunito(
-                    fontSize: _isSentenceMode ? 17 : 22,
+                    fontSize: _isSentenceMode ? 24 : 22,
                     fontWeight: FontWeight.w900,
                     color: const Color(0xFF713F12),
                   ),
@@ -733,7 +736,7 @@ class _TrainScreenState extends State<TrainScreen>
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: SizedBox(
-                  width: _isSentenceMode ? 570 : 500,
+                  width: _isSentenceMode ? 516 : 500,
                   height: 135,
                   child: _buildTrainAssembly(),
                 ),
