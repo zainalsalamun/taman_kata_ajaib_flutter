@@ -762,7 +762,10 @@ class _TrainScreenState extends State<TrainScreen>
 
             // Syllable choices in Wrap (comfortable touch targets for mobile)
             Expanded(
-              child: Center(
+              child: Align(
+                alignment: _isSentenceMode && MediaQuery.sizeOf(context).shortestSide >= 600
+                    ? Alignment.topCenter
+                    : Alignment.center,
                 child: SingleChildScrollView(
                   child: Wrap(
                     alignment: WrapAlignment.center,
