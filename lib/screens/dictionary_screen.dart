@@ -292,7 +292,8 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
 
       if (_matchedPairWords.length >= 4) {
         // All 4 pairs matched!
-        widget.onVictory(5);
+        const rewardStars = 5;
+        widget.onVictory(rewardStars);
         await StorageService.addTrophy('memory_match_master');
         _audio.speak('Luar biasa! Kamu berhasil menemukan semua pasangan kartu memori!');
         if (!mounted) return;
@@ -302,9 +303,10 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
             context: context,
             barrierDismissible: false,
             builder: (_) => VictoryDialog(
+              rewardStars: rewardStars,
               title: '🧠 Juara Memori Kembar!',
               subtitle:
-                  'Hebat! Kamu berhasil mencocokkan semua 4 pasang kartu gambar dan kata dalam $_memoryMoves langkah!\nKamu dapat +5 Bintang Juara!',
+                  'Hebat! Kamu berhasil mencocokkan semua 4 pasang kartu gambar dan kata dalam $_memoryMoves langkah!\nKamu dapat +$rewardStars Bintang Juara!',
               onNext: () {
                 _startNewMemoryDeck(speakIntro: false);
               },
@@ -930,13 +932,20 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
           crossAxisCount = 5;
         }
 
+        const padding = EdgeInsets.fromLTRB(16, 8, 16, 24);
+        const spacing = 14.0;
+        final cardWidth =
+            (constraints.maxWidth - padding.horizontal - spacing * (crossAxisCount - 1)) /
+            crossAxisCount;
+        final cardHeight = math.max(176.0, cardWidth / 0.88);
+
         return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: padding,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
-            childAspectRatio: 0.88,
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 14,
+            mainAxisExtent: cardHeight,
+            crossAxisSpacing: spacing,
+            mainAxisSpacing: spacing,
           ),
           itemCount: words.length,
           itemBuilder: (context, index) {
