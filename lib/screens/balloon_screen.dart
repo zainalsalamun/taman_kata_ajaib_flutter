@@ -231,12 +231,14 @@ class _BalloonScreenState extends State<BalloonScreen>
 
         if (hasMoreInLevel) {
           // Regular word victory
-          widget.onVictory(3);
+          const rewardStars = 3;
+          widget.onVictory(rewardStars);
 
           showDialog(
             context: context,
             barrierDismissible: false,
             builder: (_) => VictoryDialog(
+              rewardStars: rewardStars,
               title: 'Pintar! Balon "${item.word}"!',
               subtitle: 'Kamu berhasil menemukan kata ${item.word}!',
               onNext: () {
