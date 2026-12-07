@@ -220,12 +220,15 @@ class _AppLogoWidgetState extends State<AppLogoWidget>
                   children: [
                     const Text('🌟', style: TextStyle(fontSize: 12)),
                     const SizedBox(width: 5),
-                    Text(
-                      'Petualangan Belajar Membaca Anak',
-                      style: GoogleFonts.nunito(
-                        fontSize: math.max(10.0, widget.size * 0.08),
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF92400E),
+                    Flexible(
+                      child: Text(
+                        'Petualangan Belajar Membaca Anak',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.nunito(
+                          fontSize: math.max(10.0, widget.size * 0.08),
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF92400E),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 5),
