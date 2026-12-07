@@ -282,12 +282,14 @@ class _QuizScreenState extends State<QuizScreen>
         final hasMoreInLevel = _currentIndex + 1 < _quizList.length;
 
         if (hasMoreInLevel) {
-          widget.onVictory(3);
+          const rewardStars = 3;
+          widget.onVictory(rewardStars);
 
           showDialog(
             context: context,
             barrierDismissible: false,
             builder: (_) => VictoryDialog(
+              rewardStars: rewardStars,
               title: _isReviewMode
                   ? '🎯 Dikuasai! ${solvedQuestion.answerName}!'
                   : _isRhymeMode
@@ -312,7 +314,8 @@ class _QuizScreenState extends State<QuizScreen>
           );
         } else if (_isRhymeMode) {
           // Completed all 10 Rhyme questions!
-          widget.onVictory(15);
+          const rewardStars = 15;
+          widget.onVictory(rewardStars);
           await StorageService.addTrophy('rhyme_master');
 
           if (!mounted) return;
@@ -320,9 +323,10 @@ class _QuizScreenState extends State<QuizScreen>
             context: context,
             barrierDismissible: false,
             builder: (_) => VictoryDialog(
+              rewardStars: rewardStars,
               title: '🎵 Maestro Rima Kata!',
               subtitle:
-                  'Luar biasa! Kamu berhasil menuntaskan seluruh 10 kuis Tebak Rima & Bunyi Akhir!\nBonus +15 Bintang Juara!',
+                  'Luar biasa! Kamu berhasil menuntaskan seluruh 10 kuis Tebak Rima & Bunyi Akhir!\nBonus +$rewardStars Bintang Juara!',
               onNext: () {
                 setState(() {
                   _currentIndex = 0;
@@ -333,7 +337,8 @@ class _QuizScreenState extends State<QuizScreen>
           );
         } else if (_isReviewMode) {
           // Adaptive Review Session Completed!
-          widget.onVictory(10);
+          const rewardStars = 10;
+          widget.onVictory(rewardStars);
           await StorageService.addTrophy('adaptive_review_champion');
 
           if (!mounted) return;
@@ -341,9 +346,10 @@ class _QuizScreenState extends State<QuizScreen>
             context: context,
             barrierDismissible: false,
             builder: (_) => VictoryDialog(
+              rewardStars: rewardStars,
               title: '🏆 Semua Kata Sulit Dikuasai!',
               subtitle:
-                  'Luar biasa! Kamu sudah menuntaskan latihan khusus dan menguasai semua kata yang tadinya sulit!\nBonus +10 Bintang Juara!',
+                  'Luar biasa! Kamu sudah menuntaskan latihan khusus dan menguasai semua kata yang tadinya sulit!\nBonus +$rewardStars Bintang Juara!',
               onNext: () {
                 setState(() {
                   _isReviewMode = false;
