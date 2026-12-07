@@ -278,7 +278,8 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
       if (_matchedUppercaseLetters.length >= _matchBatchItems.length) {
         // Batch completed!
         StorageService.updateDailyMissionProgress('trace', 1);
-        widget.onVictory(4);
+        const rewardStars = 4;
+        widget.onVictory(rewardStars);
         await StorageService.addTrophy('letter_match_master');
 
         final totalBatches = (GameRepository.letters.length / 4).ceil();
@@ -292,8 +293,9 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
             barrierDismissible: false,
             builder: (_) => VictoryDialog(
               title: '🧩 Pasangan Huruf Cocok!',
+              rewardStars: rewardStars,
               subtitle:
-                  'Hebat sekali! Kamu berhasil mencocokkan semua induk huruf besar dan anak huruf kecil di kelompok ini!\nKamu dapat +4 Bintang Juara!',
+                  'Hebat sekali! Kamu berhasil mencocokkan semua induk huruf besar dan anak huruf kecil di kelompok ini!\nKamu dapat +$rewardStars Bintang Juara!',
               onNext: () {
                 _startMatchPairsBatch(nextBatch);
               },
@@ -469,6 +471,7 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
           context: context,
           barrierDismissible: false,
           builder: (_) => VictoryDialog(
+            rewardStars: awardedStars,
             title: '$starTitle $itemType ${_current.letter}!',
             subtitle:
                 '$praiseMessage\nKamu dapat +$awardedStars Bintang Juara!',
@@ -584,11 +587,7 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
 
             // 1b. Level 1 Letter Case & Matching Sub-Mode Selector
             if (_currentLevel == 1) ...[
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: _buildLetterSubModeRibbon(),
-              ),
+              _buildLetterSubModeRibbon(compact: true),
               const SizedBox(height: 6),
             ],
 
@@ -940,7 +939,6 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
         _audio.speak('${_current.letter}! ${_current.word}!');
       },
       child: Container(
-        height: 60,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -954,83 +952,88 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
             ),
           ],
         ),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            ObjectIllustrationWidget(
-              illustrationKey: _current.illustrationKey,
-              size: 42,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '${_current.letter} - ${_current.word}',
-                    style: GoogleFonts.fredoka(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      color: const Color(0xFF0284C7),
-                    ),
-                    overflow: TextOverflow.ellipsis,
+            Row(
+              children: [
+                ObjectIllustrationWidget(
+                  illustrationKey: _current.illustrationKey,
+                  size: 42,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '${_current.letter} - ${_current.word}',
+                        style: GoogleFonts.fredoka(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0xFF0284C7),
+                        ),
+                      ),
+                      Text(
+                        _current.hint,
+                        style: GoogleFonts.fredoka(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    _current.hint,
-                    style: GoogleFonts.fredoka(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF64748B),
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-            IconButton(
-              icon: const Icon(Icons.volume_up_rounded, color: Color(0xFF0284C7), size: 20),
-              onPressed: () {
-                _audio.speak('${_current.letter}! ${_current.word}!');
-              },
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              icon: const Text('🎙️', style: TextStyle(fontSize: 18)),
-              tooltip: 'Rekam Suaraku',
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (ctx) => VoiceRecordDialog(
-                    recordingKey: 'tracing_${_current.letter}',
-                    wordOrLetter: _current.letter,
-                    displayLabel: 'Huruf ${_current.letter}',
-                    category: 'Huruf',
-                    illustrationKey: _current.illustrationKey,
-                    phoneticTip: '${_current.letter}! ${_current.word}!',
-                    onBonusStars: (b) => widget.onVictory(b),
-                  ),
-                );
-              },
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              icon: const Icon(Icons.arrow_back_ios_rounded, size: 16),
-              color: _currentIndex > 0 ? const Color(0xFF0284C7) : const Color(0xFFCBD5E1),
-              onPressed: _currentIndex > 0 ? () => _selectLetter(_currentIndex - 1) : null,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
-            const SizedBox(width: 4),
-            IconButton(
-              icon: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-              color: _currentIndex < _currentItems.length - 1 ? const Color(0xFF0284C7) : const Color(0xFFCBD5E1),
-              onPressed: _currentIndex < _currentItems.length - 1 ? () => _selectLetter(_currentIndex + 1) : null,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.volume_up_rounded, color: Color(0xFF0284C7), size: 20),
+                  onPressed: () {
+                    _audio.speak('${_current.letter}! ${_current.word}!');
+                  },
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+                IconButton(
+                  icon: const Text('🎙️', style: TextStyle(fontSize: 18)),
+                  tooltip: 'Rekam Suaraku',
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (ctx) => VoiceRecordDialog(
+                        recordingKey: 'tracing_${_current.letter}',
+                        wordOrLetter: _current.letter,
+                        displayLabel: 'Huruf ${_current.letter}',
+                        category: 'Huruf',
+                        illustrationKey: _current.illustrationKey,
+                        phoneticTip: '${_current.letter}! ${_current.word}!',
+                        onBonusStars: (b) => widget.onVictory(b),
+                      ),
+                    );
+                  },
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_rounded, size: 16),
+                  color: _currentIndex > 0 ? const Color(0xFF0284C7) : const Color(0xFFCBD5E1),
+                  onPressed: _currentIndex > 0 ? () => _selectLetter(_currentIndex - 1) : null,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  color: _currentIndex < _currentItems.length - 1 ? const Color(0xFF0284C7) : const Color(0xFFCBD5E1),
+                  onPressed: _currentIndex < _currentItems.length - 1 ? () => _selectLetter(_currentIndex + 1) : null,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ],
             ),
           ],
         ),
@@ -1349,7 +1352,7 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
   }
 
   // Sub-mode Ribbon for Level 1: Huruf Besar (A-Z), Huruf Kecil (a-z), Pasangan (Aa)
-  Widget _buildLetterSubModeRibbon() {
+  Widget _buildLetterSubModeRibbon({bool compact = false}) {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -1364,18 +1367,21 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildLetterSubModePill(
+            compact: compact,
             mode: TracingLetterSubMode.uppercase,
             icon: '🔤',
             label: 'Besar A-Z',
           ),
           const SizedBox(width: 4),
           _buildLetterSubModePill(
+            compact: compact,
             mode: TracingLetterSubMode.lowercase,
             icon: '🔡',
             label: 'Kecil a-z',
           ),
           const SizedBox(width: 4),
           _buildLetterSubModePill(
+            compact: compact,
             mode: TracingLetterSubMode.matchPairs,
             icon: '🧩',
             label: 'Pasangan Aa',
@@ -1386,27 +1392,30 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
   }
 
   Widget _buildLetterSubModePill({
+    required bool compact,
     required TracingLetterSubMode mode,
     required String icon,
     required String label,
   }) {
     final isActive = _letterSubMode == mode;
-    return GestureDetector(
+    final pill = GestureDetector(
       onTap: () => _switchLetterSubMode(mode),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 10, vertical: 5),
         decoration: BoxDecoration(
           color: isActive ? const Color(0xFFF97316) : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: Row(
+        child: Flex(
+          direction: compact ? Axis.vertical : Axis.horizontal,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(icon, style: const TextStyle(fontSize: 12)),
-            const SizedBox(width: 4),
+            SizedBox(width: 4, height: compact ? 2 : 0),
             Text(
               label,
+              textAlign: TextAlign.center,
               style: GoogleFonts.fredoka(
                 fontSize: 11.5,
                 fontWeight: FontWeight.bold,
@@ -1417,11 +1426,31 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
         ),
       ),
     );
+    return compact ? Expanded(child: pill) : pill;
   }
 
   // Mini-game View: Cocokkan Induk Huruf Besar (A-Z) & Anak Huruf Kecil (a-z)
   Widget _buildMatchPairsGameView({required bool isPortrait}) {
     final totalBatches = (GameRepository.letters.length / 4).ceil();
+    final instruction = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('🧩', style: TextStyle(fontSize: 18)),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            isPortrait
+                ? 'Sentuh Huruf Besar lalu Huruf Kecilnya!'
+                : 'Sentuh Induk Huruf Besar (A-Z), lalu cari pasangan Anak Huruf Kecilnya (a-z)!',
+            style: GoogleFonts.fredoka(
+              fontSize: isPortrait ? 12.5 : 14,
+              fontWeight: FontWeight.w900,
+              color: const Color(0xFF0369A1),
+            ),
+          ),
+        ),
+      ],
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -1436,32 +1465,13 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
       child: Column(
         children: [
           // Header Info & Batch Selector
-          Row(
+          Flex(
+            direction: isPortrait ? Axis.vertical : Axis.horizontal,
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('🧩', style: TextStyle(fontSize: 18)),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        isPortrait
-                            ? 'Sentuh Huruf Besar lalu Huruf Kecilnya!'
-                            : 'Sentuh Induk Huruf Besar (A-Z), lalu cari pasangan Anak Huruf Kecilnya (a-z)!',
-                        style: GoogleFonts.fredoka(
-                          fontSize: isPortrait ? 12.5 : 14,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF0369A1),
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
+              if (isPortrait) instruction else Flexible(child: instruction),
+              SizedBox(width: 8, height: isPortrait ? 6 : 0),
               // Batch Navigation Pills
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
