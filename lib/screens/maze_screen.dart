@@ -305,13 +305,15 @@ class _MazeScreenState extends State<MazeScreen> with TickerProviderStateMixin {
     final hasMoreInLevel = _currentIndex + 1 < _mazeWords.length;
 
     if (hasMoreInLevel) {
-      widget.onVictory(3);
+      const rewardStars = 3;
+      widget.onVictory(rewardStars);
       final solvedWord = _current.word;
 
       showDialog(
         context: context,
         barrierDismissible: false,
         builder: (_) => VictoryDialog(
+          rewardStars: rewardStars,
           title: 'Hebat! Kata "$solvedWord"!',
           subtitle: 'Miko berhasil keluar dari labirin membawa kata $solvedWord!',
           onNext: () {
