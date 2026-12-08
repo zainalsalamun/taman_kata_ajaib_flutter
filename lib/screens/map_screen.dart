@@ -74,6 +74,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
   int _quizLevel = 1;
   int _mazeLevel = 1;
   int _countingLevel = 1;
+  int _completedColoringsCount = 0;
 
   String _selectedIslandRoute = 'tracing';
   List<String> _openedChests = [];
@@ -226,6 +227,19 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
       mapPosition: Offset(2030, 160),
       speechQuote: 'Pulau Berhitung Ajaib! Ayo belajar menghitung benda, penjumlahan, dan pengurangan seru bersama Miko!',
     ),
+    const IslandData(
+      route: 'coloring',
+      title: 'Studio Mewarnai Ajaib',
+      shortName: 'Studio Mewarnai',
+      ageRecommendation: 'Kreativitas Warna',
+      description: 'Warnai 6 gambar vektor dengan suara warna & potret karya PNG!',
+      illustrationKey: 'bunga',
+      primaryColor: Color(0xFFFCE7F3),
+      secondaryColor: Color(0xFFF9A8D4),
+      accentColor: Color(0xFFDB2777),
+      mapPosition: Offset(2270, 80),
+      speechQuote: 'Studio Mewarnai Ajaib! Ayo pilih warna krayon favoritmu dan warnai gambar bersama Miko!',
+    ),
   ];
 
   @override
@@ -265,6 +279,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
     final qz = await StorageService.getUnlockedGameLevel('quiz');
     final mz = await StorageService.getUnlockedGameLevel('maze');
     final ct = await StorageService.getUnlockedGameLevel('counting');
+    final colorings = await StorageService.getCompletedColorings();
     final lastIsland = await StorageService.getLastVisitedIsland();
     final chests = await StorageService.getOpenedChests();
     final missionState = await StorageService.getDailyMissionsState();
@@ -278,6 +293,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         _quizLevel = qz;
         _mazeLevel = mz;
         _countingLevel = ct;
+        _completedColoringsCount = colorings.length;
         _selectedIslandRoute = lastIsland;
         _openedChests = chests;
         _dailyMissionsCompleted = missionState.completedCount;
@@ -461,6 +477,8 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         return _mazeLevel >= 3;
       case 'counting':
         return _countingLevel >= 3;
+      case 'coloring':
+        return _completedColoringsCount >= 3;
       default:
         return false;
     }
@@ -486,6 +504,8 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         return '📚 52 Kata';
       case 'counting':
         return _countingLevel >= 3 ? '👑 Master ⭐' : 'Tingkat $_countingLevel ${_countingLevel > 1 ? "⭐" : ""}';
+      case 'coloring':
+        return _completedColoringsCount >= 3 ? '👑 $_completedColoringsCount/6 Karya' : '🎨 $_completedColoringsCount/6 Karya';
       default:
         return 'Tingkat 1';
     }
