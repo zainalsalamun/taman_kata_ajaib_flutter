@@ -32,6 +32,7 @@ class _TrainScreenState extends State<TrainScreen>
   int _currentIndex = 0;
   bool _isSentenceMode = false; // Mode Suku Kata vs Mode Susun Kalimat S-P-O
   List<TrainWordData> _trainWords = GameRepository.getTrainWords(1);
+  bool _showWordHint = false;
   final List<String> _filledSlots = [];
   final List<String> _hiddenChoices = [];
   final AudioService _audio = AudioService();
@@ -145,6 +146,7 @@ class _TrainScreenState extends State<TrainScreen>
 
   void _startWord() {
     setState(() {
+      _showWordHint = false;
       _filledSlots.clear();
       _hiddenChoices.clear();
       _trainAnimController.reset();
@@ -160,9 +162,21 @@ class _TrainScreenState extends State<TrainScreen>
     if (_filledSlots.length >= _current.syllables.length) return;
 
     HapticFeedback.lightImpact();
+    final expected = _current.syllables[_filledSlots.length];
+    if (_isSentenceMode && syl != expected) {
+      setState(() => _showWordHint = true);
+      _audio.speak('Coba pilih $expected.');
+      StorageService.recordMistake(
+        word: _current.word,
+        illustrationKey: _current.illustrationKey,
+        source: 'Kereta Kalimat',
+      );
+      return;
+    }
     _audio.speak(syl);
 
     setState(() {
+      _showWordHint = false;
       _filledSlots.add(syl);
       _hiddenChoices.add(syl);
     });
@@ -515,7 +529,8 @@ class _TrainScreenState extends State<TrainScreen>
                   Row(
                     children: List.generate(_current.syllables.length, (idx) {
                       final isFilled = idx < _filledSlots.length;
-                      final sylText = isFilled ? _filledSlots[idx] : '?';
+                      final showHint = _showWordHint && idx == _filledSlots.length;
+                      final sylText = isFilled ? _filledSlots[idx] : (showHint ? 'Pilih ${_current.syllables[idx]}' : '?');
                       final roleLabels = ['Subjek', 'Predikat', 'Objek'];
                       final roleLabel = (_isSentenceMode && idx < roleLabels.length)
                           ? roleLabels[idx]
