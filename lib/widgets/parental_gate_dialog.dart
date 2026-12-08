@@ -228,6 +228,30 @@ const List<TrophyDef> _allTrophies = [
     glowColor: Color(0xFF059669),
   ),
   TrophyDef(
+    id: 'coloring_artist',
+    title: 'Pelukis Cilik Ajaib',
+    icon: '🎨',
+    island: 'Studio Mewarnai',
+    desc: 'Selesaikan lukisan pertamamu di Studio Mewarnai Ajaib!',
+    glowColor: Color(0xFFEC4899),
+  ),
+  TrophyDef(
+    id: 'coloring_master',
+    title: 'Maestro Warna Pelangi',
+    icon: '🌈',
+    island: 'Studio Mewarnai',
+    desc: 'Warnai minimal 3 gambar berbeda di Studio Mewarnai Ajaib!',
+    glowColor: Color(0xFFDB2777),
+  ),
+  TrophyDef(
+    id: 'bilingual_explorer',
+    title: 'Penjelajah Bilingual ID-EN',
+    icon: '🇬🇧',
+    island: 'Kamus Ajaib',
+    desc: 'Aktifkan Mode Bilingual dan jelajahi kosakata Indonesia–Inggris!',
+    glowColor: Color(0xFF7C3AED),
+  ),
+  TrophyDef(
     id: 'voice_first_star',
     title: 'Bintang Suara Pertama',
     icon: '🎙️',
@@ -310,6 +334,8 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
   int _tracingIndex = 0;
   int _storiesCount = 0;
   int _stickersCount = 0;
+  int _coloringsCount = 0;
+  List<Map<String, dynamic>> _weeklyActivity = [];
   List<Map<String, dynamic>> _voiceRecordings = [];
   List<Map<String, dynamic>> _needsPracticeWords = [];
   List<Map<String, dynamic>> _customWords = [];
@@ -336,6 +362,8 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
     final trcIdx = await StorageService.getTracingIndex();
     final stories = await StorageService.getCompletedStories();
     final stickers = await StorageService.getUnlockedStickers();
+    final colorings = await StorageService.getCompletedColorings();
+    final weekly = await StorageService.getWeeklyActivityHistory();
     final name = await StorageService.getChildName();
     final avatar = await StorageService.getChildAvatar();
     final recordings = await StorageService.getVoiceRecordingMetas();
@@ -360,6 +388,8 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
         _tracingIndex = trcIdx;
         _storiesCount = stories.length;
         _stickersCount = stickers.length;
+        _coloringsCount = colorings.length;
+        _weeklyActivity = weekly;
         _childName = name;
         _childAvatar = avatar;
         _voiceRecordings = recordings;
@@ -1742,6 +1772,37 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
           ),
           const SizedBox(height: 10),
 
+          Row(
+            children: [
+              Expanded(
+                child: _buildIslandProgressCard(
+                  title: 'Studio Mewarnai Ajaib',
+                  icon: '🎨',
+                  levelInfo: '$_coloringsCount dari 6 Karya',
+                  detail: 'Pengenalan warna bersuara & kreativitas.',
+                  color: const Color(0xFFFDF2F8),
+                  borderColor: const Color(0xFFFBCFE8),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildIslandProgressCard(
+                  title: 'Rekomendasi Hari Ini',
+                  icon: '🧭',
+                  levelInfo: _getTodaySuggestionTitle(),
+                  detail: _getTodaySuggestionReason(),
+                  color: const Color(0xFFEFF6FF),
+                  borderColor: const Color(0xFFBFDBFE),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // 7-Day Activity Bar Chart
+          _buildWeeklyActivityChartCard(),
+          const SizedBox(height: 10),
+
           // Diagnostic & Adaptive Review Card ("Kata yang Perlu Dilatih")
           _buildDiagnosticNeedsPracticeCard(),
           const SizedBox(height: 10),
@@ -1772,6 +1833,161 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getTodaySuggestionTitle() {
+    if (_needsPracticeWords.isNotEmpty) return 'Latih Kata Sulit 💪';
+    if (_tracingIndex < 5) return 'Dermaga Jejak Huruf ✍️';
+    if (_countingLevel <= 1) return 'Pulau Berhitung Ajaib 🔢';
+    if (_trainLevel <= 2) return 'Kereta Suku Kata 🚂';
+    if (_coloringsCount == 0) return 'Studio Mewarnai 🎨';
+    return 'Kastil Dongeng Ajaib 📖';
+  }
+
+  String _getTodaySuggestionReason() {
+    if (_needsPracticeWords.isNotEmpty) {
+      return 'Ada ${_needsPracticeWords.length} kata siap diulang.';
+    }
+    if (_tracingIndex < 5) return 'Cocok melatih motorik huruf awal.';
+    if (_countingLevel <= 1) return 'Seru berhitung benda 1–10!';
+    if (_trainLevel <= 2) return 'Lanjutkan rangkai suku kata.';
+    if (_coloringsCount == 0) return 'Ekspresikan warna favorit anak!';
+    return 'Baca cerita untuk perluas kosakata.';
+  }
+
+  Widget _buildWeeklyActivityChartCard() {
+    final days = _weeklyActivity;
+    final totalStars7d = days.fold<int>(
+      0,
+      (sum, d) => sum + ((d['stars'] as num?)?.toInt() ?? 0),
+    );
+    final totalMins7d = days.fold<int>(
+      0,
+      (sum, d) => sum + ((d['minutes'] as num?)?.toInt() ?? 0),
+    );
+    int maxMetric = 10;
+    for (final d in days) {
+      final s = (d['stars'] as num?)?.toInt() ?? 0;
+      final m = (d['minutes'] as num?)?.toInt() ?? 0;
+      final combined = math.max(s, m * 2);
+      if (combined > maxMetric) maxMetric = combined;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  '📊 Grafik Aktivitas 7 Hari Terakhir',
+                  style: GoogleFonts.fredoka(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFF86EFAC)),
+                ),
+                child: Text(
+                  '⭐ $totalStars7d • ⏱️ $totalMins7d mnt',
+                  style: GoogleFonts.fredoka(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF15803D),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 92,
+            child: days.isEmpty
+                ? Center(
+                    child: Text(
+                      'Belum ada catatan aktivitas minggu ini.',
+                      style: GoogleFonts.nunito(
+                        fontSize: 11,
+                        color: const Color(0xFF94A3B8),
+                      ),
+                    ),
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: days.map((d) {
+                      final label = d['dayLabel'] as String? ?? '';
+                      final stars = (d['stars'] as num?)?.toInt() ?? 0;
+                      final mins = (d['minutes'] as num?)?.toInt() ?? 0;
+                      final isToday = d['isToday'] == true;
+                      final score = math.max(stars, mins * 2);
+                      final barRatio = (score / maxMetric).clamp(0.08, 1.0);
+
+                      return Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              stars > 0 ? '$stars⭐' : (mins > 0 ? '${mins}m' : '·'),
+                              style: GoogleFonts.nunito(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                color: isToday
+                                    ? const Color(0xFF0284C7)
+                                    : const Color(0xFF64748B),
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Container(
+                              width: 18,
+                              height: 48 * barRatio,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: isToday
+                                      ? const [Color(0xFF38BDF8), Color(0xFF0284C7)]
+                                      : (score > 0
+                                          ? const [Color(0xFF34D399), Color(0xFF059669)]
+                                          : const [Color(0xFFE2E8F0), Color(0xFFCBD5E1)]),
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              label,
+                              style: GoogleFonts.fredoka(
+                                fontSize: 10,
+                                fontWeight: isToday ? FontWeight.w900 : FontWeight.w600,
+                                color: isToday
+                                    ? const Color(0xFF0284C7)
+                                    : const Color(0xFF64748B),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
           ),
         ],
       ),
