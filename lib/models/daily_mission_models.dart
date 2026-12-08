@@ -124,6 +124,16 @@ class DailyMissionPool {
       starReward: 2,
     ),
     DailyMissionItem(
+      id: 'pool_coloring',
+      title: 'Warnai 1 Gambar Ajaib',
+      description: 'Warnai gambar favoritmu di Studio Mewarnai Ajaib!',
+      icon: '🎨',
+      actionType: 'coloring',
+      targetIslandRoute: 'coloring',
+      targetCount: 1,
+      starReward: 2,
+    ),
+    DailyMissionItem(
       id: 'pool_voice',
       title: 'Rekam 1 Suara Emasmu',
       description: 'Sentuh mikrofon 🎙️ dan tirukan suara kata dengan percaya diri!',
