@@ -13,6 +13,7 @@ class AudioService {
   final AssetAudioPlayer _assetPlayer = createAssetAudioPlayer();
   bool _isMuted = false;
   bool _isBgmMuted = false;
+  bool _isCalmMode = false;
   String _voiceGender = 'female';
   String _speechSpeed = 'normal';
 
@@ -49,6 +50,13 @@ class AudioService {
     _platform.init();
     _initVoiceGender();
     _initSpeechSpeed();
+    _initCalmMode();
+  }
+
+  Future<void> _initCalmMode() async {
+    try {
+      _isCalmMode = await StorageService.getCalmMode();
+    } catch (_) {}
   }
 
   Future<void> _initVoiceGender() async {
@@ -70,6 +78,7 @@ class AudioService {
 
   bool get isMuted => _isMuted;
   bool get isBgmMuted => _isBgmMuted;
+  bool get isCalmMode => _isCalmMode;
   bool get isBgmPlaying => _assetPlayer.isBgmPlaying;
   String get engineStatus => _platform.getEngineStatus();
   String get voiceGender => _voiceGender;
@@ -118,9 +127,27 @@ class AudioService {
     return _isBgmMuted;
   }
 
-  /// Starts background music if not muted
+  /// Toggles Calm / Low-Stimulation sensory-friendly mode
+  Future<void> setCalmMode(bool enabled) async {
+    _isCalmMode = enabled;
+    try {
+      await StorageService.saveCalmMode(enabled);
+      if (enabled) {
+        _assetPlayer.stopBgm();
+        await _platform.setSpeechRate(0.78);
+      } else {
+        final rate = _speechSpeed == 'slow' ? 0.75 : 1.0;
+        await _platform.setSpeechRate(rate);
+        if (!_isMuted && !_isBgmMuted) {
+          _assetPlayer.startBgm();
+        }
+      }
+    } catch (_) {}
+  }
+
+  /// Starts background music if not muted and not in Calm Mode
   void startBgm() {
-    if (_isMuted || _isBgmMuted) return;
+    if (_isMuted || _isBgmMuted || _isCalmMode) return;
     _assetPlayer.startBgm();
   }
 
