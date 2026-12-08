@@ -94,6 +94,7 @@ class _AchievementCertificateDialogState
     final stars = await StorageService.getStars();
     final learnedWords = await StorageService.getLearnedWords();
     final completedStories = await StorageService.getCompletedStories();
+    final completedColorings = await StorageService.getCompletedColorings();
     final trophies = await StorageService.getTrophies();
 
     // Check island levels
@@ -104,6 +105,7 @@ class _AchievementCertificateDialogState
     }
     if (completedStories.length >= 3) mastered++;
     if (learnedWords.length >= 10) mastered++;
+    if (completedColorings.length >= 3) mastered++;
 
     final certHash = name.hashCode.abs().toString().padLeft(5, '0');
     final certNo = 'TKA-${DateTime.now().year}-${certHash.substring(0, math.min(5, certHash.length))}';
