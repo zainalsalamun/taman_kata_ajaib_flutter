@@ -88,9 +88,67 @@ class DictionaryWordItem {
     required this.emoji,
     this.accentColor = const Color(0xFF3B82F6),
   });
+
+  String get englishWord =>
+      DictionaryRepository.englishTranslations[id] ?? word;
 }
 
 class DictionaryRepository {
+  static const Map<String, String> englishTranslations = {
+    'dict_apel': 'APPLE',
+    'dict_awan': 'CLOUD',
+    'dict_balon': 'BALLOON',
+    'dict_bola': 'BALL',
+    'dict_buku': 'BOOK',
+    'dict_burung': 'BIRD',
+    'dict_bunga': 'FLOWER',
+    'dict_bintang': 'STAR',
+    'dict_bulan': 'MOON',
+    'dict_bus': 'BUS',
+    'dict_ceri': 'CHERRY',
+    'dict_domba': 'SHEEP',
+    'dict_dino': 'DINOSAUR',
+    'dict_elang': 'EAGLE',
+    'dict_foto': 'PHOTO',
+    'dict_gajah': 'ELEPHANT',
+    'dict_gunung': 'MOUNTAIN',
+    'dict_harimau': 'TIGER',
+    'dict_helikopter': 'HELICOPTER',
+    'dict_ikan': 'FISH',
+    'dict_jeruk': 'ORANGE',
+    'dict_jagung': 'CORN',
+    'dict_jus': 'JUICE',
+    'dict_kucing': 'CAT',
+    'dict_kuda': 'HORSE',
+    'dict_kupu': 'BUTTERFLY',
+    'dict_kereta': 'TRAIN',
+    'dict_kapal': 'SHIP',
+    'dict_lemon': 'LEMON',
+    'dict_mobil': 'CAR',
+    'dict_matahari': 'SUN',
+    'dict_mangga': 'MANGO',
+    'dict_mata': 'EYE',
+    'dict_nanas': 'PINEAPPLE',
+    'dict_obat': 'MEDICINE',
+    'dict_pisang': 'BANANA',
+    'dict_pesawat': 'AIRPLANE',
+    'dict_pohon': 'TREE',
+    'dict_pelangi': 'RAINBOW',
+    'dict_roti': 'BREAD',
+    'dict_rumah': 'HOUSE',
+    'dict_rusa': 'DEER',
+    'dict_sapi': 'COW',
+    'dict_sepeda': 'BICYCLE',
+    'dict_sepatu': 'SHOE',
+    'dict_semangka': 'WATERMELON',
+    'dict_topi': 'HAT',
+    'dict_udang': 'SHRIMP',
+    'dict_vas': 'VASE',
+    'dict_wortel': 'CARROT',
+    'dict_xilofon': 'XYLOPHONE',
+    'dict_yoyo': 'YO-YO',
+    'dict_zebra': 'ZEBRA',
+  };
   static const List<DictionaryWordItem> allWords = [
     // --- HURUF A ---
     DictionaryWordItem(
@@ -847,6 +905,7 @@ class DictionaryRepository {
     if (q.isEmpty) return allWords;
     return allWords.where((w) {
       return w.word.toLowerCase().contains(q) ||
+          w.englishWord.toLowerCase().contains(q) ||
           w.syllables.any((s) => s.toLowerCase().contains(q)) ||
           w.sentence.toLowerCase().contains(q);
     }).toList();
