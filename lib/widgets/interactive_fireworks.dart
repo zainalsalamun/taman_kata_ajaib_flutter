@@ -93,9 +93,11 @@ class _InteractiveFireworksOverlayState extends State<InteractiveFireworksOverla
       ..addListener(_updatePhysics)
       ..repeat();
 
-    if (widget.autoLaunch) {
+    if (widget.autoLaunch && !_audio.isCalmMode) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _initialLaunch();
+        if (mounted && !_audio.isCalmMode) {
+          _initialLaunch();
+        }
       });
     }
   }
@@ -116,6 +118,31 @@ class _InteractiveFireworksOverlayState extends State<InteractiveFireworksOverla
   }
 
   void _launchFirework(double targetX, double targetY) {
+    if (_audio.isCalmMode) {
+      // Gentle, sensory-friendly subtle star sparkle instead of loud explosion
+      final rand = math.Random();
+      const calmPalette = [Color(0xFFBAE6FD), Color(0xFFDDD6FE), Color(0xFFFEF08A)];
+      for (int i = 0; i < 8; i++) {
+        final angle = rand.nextDouble() * math.pi * 2;
+        final speed = 30 + rand.nextDouble() * 45;
+        _particles.add(
+          FireworkParticle(
+            x: targetX,
+            y: targetY,
+            vx: math.cos(angle) * speed,
+            vy: math.sin(angle) * speed - 15,
+            size: 4 + rand.nextDouble() * 4,
+            color: calmPalette[rand.nextInt(calmPalette.length)],
+            alpha: 0.75,
+            rotation: rand.nextDouble() * math.pi * 2,
+            rotationSpeed: (rand.nextDouble() - 0.5) * 3,
+            shape: 1,
+          ),
+        );
+      }
+      return;
+    }
+
     HapticFeedback.lightImpact();
     _audio.playSfx('firework');
 
@@ -152,7 +179,7 @@ class _InteractiveFireworksOverlayState extends State<InteractiveFireworksOverla
   void _updatePhysics() {
     if (_particles.isEmpty && _rockets.isEmpty) {
       _autoLaunchTick++;
-      if (widget.autoLaunch && _autoLaunchTick % 120 == 0) {
+      if (widget.autoLaunch && !_audio.isCalmMode && _autoLaunchTick % 120 == 0) {
         final size = MediaQuery.of(context).size;
         final rand = math.Random();
         _launchFirework(
