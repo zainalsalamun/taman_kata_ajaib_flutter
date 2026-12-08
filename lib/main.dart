@@ -23,6 +23,7 @@ import 'screens/storybook_screen.dart';
 import 'screens/maze_screen.dart';
 import 'screens/dictionary_screen.dart';
 import 'screens/counting_screen.dart';
+import 'screens/coloring_screen.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
@@ -92,7 +93,7 @@ class _MainTabletScreenState extends State<MainTabletScreen> {
   int _stars = 20;
   List<String> _unlockedStickers = ['stk_apel'];
   String _currentRoute = 'map';
-  String _mascotText = 'Hai! Ayo bertualang dan belajar membaca bersama Miko!';
+  String? _mascotText;
   String _childAvatar = 'miko';
   String _childName = 'Petualang Hebat';
 
@@ -200,6 +201,9 @@ class _MainTabletScreenState extends State<MainTabletScreen> {
       _stars += count;
     });
     StorageService.saveStars(_stars);
+    if (count > 0) {
+      StorageService.recordDailyActivity(addStars: count);
+    }
   }
 
   void _navigateTo(String route) {
@@ -227,6 +231,8 @@ class _MainTabletScreenState extends State<MainTabletScreen> {
         _mascotText = 'Buka kamus bergambar dan dengarkan bunyinya bersama Miko!';
       } else if (route == 'counting') {
         _mascotText = 'Ayo berhitung angka, penjumlahan, dan pengurangan bersama Miko!';
+      } else if (route == 'coloring') {
+        _mascotText = 'Pilih krayon warna favoritmu dan warnai gambarnya sesuka hati!';
       }
     });
   }
@@ -354,7 +360,11 @@ class _MainTabletScreenState extends State<MainTabletScreen> {
             children: [
               // Top Header Bar
               UiHeader(
-                mascotText: _mascotText,
+                mascotText: _mascotText ??
+                    (MediaQuery.orientationOf(context) == Orientation.portrait &&
+                            MediaQuery.sizeOf(context).shortestSide >= 600
+                        ? 'Hai, ayo bermain!'
+                        : 'Hai! Ayo bertualang dan belajar membaca bersama Miko!'),
                 stars: _stars,
                 hasDailyReward: _hasDailyReward,
                 avatarId: _childAvatar,
@@ -436,6 +446,11 @@ class _MainTabletScreenState extends State<MainTabletScreen> {
         );
       case 'counting':
         return CountingScreen(
+          onVictory: _addStars,
+          onBack: () => _navigateTo('map'),
+        );
+      case 'coloring':
+        return ColoringScreen(
           onVictory: _addStars,
           onBack: () => _navigateTo('map'),
         );
