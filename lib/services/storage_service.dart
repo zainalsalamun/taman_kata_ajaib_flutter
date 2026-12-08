@@ -39,6 +39,158 @@ class StorageService {
   static const String _keySyllableColorMode = 'taman_kata_syllable_color_mode';
   static const String _keyUnlockedAccessories = 'taman_kata_unlocked_accessories';
   static const String _keyEquippedAccessory = 'taman_kata_equipped_accessory';
+  static const String _keyCompletedColorings = 'taman_kata_completed_colorings';
+  static const String _keyBilingualMode = 'taman_kata_bilingual_mode';
+  static const String _keyCalmMode = 'taman_kata_calm_mode';
+  static const String _keyWeeklyActivity = 'taman_kata_weekly_activity';
+
+  // --- STUDIO MEWARNAI AJAIB (COLORING) ---
+  static Future<List<String>> getCompletedColorings() async {
+    final prefs = await SharedPreferences.getInstance();
+    final slot = await getActiveProfileSlot();
+    final raw = prefs.getString(_pKey(_keyCompletedColorings, slot));
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list.map((e) => e.toString()).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Future<List<String>> markColoringCompleted(String templateId) async {
+    final list = await getCompletedColorings();
+    if (!list.contains(templateId)) {
+      list.add(templateId);
+      final prefs = await SharedPreferences.getInstance();
+      final slot = await getActiveProfileSlot();
+      await prefs.setString(_pKey(_keyCompletedColorings, slot), jsonEncode(list));
+    }
+    return list;
+  }
+
+  // --- MODE BILINGUAL (ID <-> EN) & MODE TENANG (CALM MODE) ---
+  static Future<bool> getBilingualMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_keyBilingualMode) ?? false;
+  }
+
+  static Future<void> saveBilingualMode(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyBilingualMode, enabled);
+  }
+
+  static Future<bool> getCalmMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_keyCalmMode) ?? false;
+  }
+
+  static Future<void> saveCalmMode(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyCalmMode, enabled);
+  }
+
+  // --- GRAFIK AKTIVITAS BELAJAR 7 HARI (WEEKLY ANALYTICS) ---
+  static String _formatDateKey(DateTime dt) {
+    final y = dt.year.toString().padLeft(4, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    final d = dt.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  static String _indonesianWeekdayShort(int weekday) {
+    switch (weekday) {
+      case DateTime.monday:
+        return 'Sen';
+      case DateTime.tuesday:
+        return 'Sel';
+      case DateTime.wednesday:
+        return 'Rab';
+      case DateTime.thursday:
+        return 'Kam';
+      case DateTime.friday:
+        return 'Jum';
+      case DateTime.saturday:
+        return 'Sab';
+      case DateTime.sunday:
+      default:
+        return 'Min';
+    }
+  }
+
+  static Future<void> recordDailyActivity({
+    int addMinutes = 0,
+    int addStars = 0,
+    DateTime? date,
+  }) async {
+    if (addMinutes <= 0 && addStars <= 0) return;
+    final prefs = await SharedPreferences.getInstance();
+    final slot = await getActiveProfileSlot();
+    final storageKey = _pKey(_keyWeeklyActivity, slot);
+    final raw = prefs.getString(storageKey);
+
+    Map<String, dynamic> history = {};
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          history = Map<String, dynamic>.from(decoded);
+        }
+      } catch (_) {}
+    }
+
+    final targetDate = date ?? DateTime.now();
+    final dateKey = _formatDateKey(targetDate);
+    final existing = history[dateKey] is Map
+        ? Map<String, dynamic>.from(history[dateKey] as Map)
+        : <String, dynamic>{'minutes': 0, 'stars': 0};
+
+    existing['minutes'] = ((existing['minutes'] as num?)?.toInt() ?? 0) + addMinutes;
+    existing['stars'] = ((existing['stars'] as num?)?.toInt() ?? 0) + addStars;
+    history[dateKey] = existing;
+
+    // Keep only last 14 days to prevent unbounded growth
+    final cutoff = targetDate.subtract(const Duration(days: 14));
+    final cutoffKey = _formatDateKey(cutoff);
+    history.removeWhere((k, _) => k.compareTo(cutoffKey) < 0);
+
+    await prefs.setString(storageKey, jsonEncode(history));
+  }
+
+  static Future<List<Map<String, dynamic>>> getWeeklyActivityHistory({
+    DateTime? referenceDate,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final slot = await getActiveProfileSlot();
+    final storageKey = _pKey(_keyWeeklyActivity, slot);
+    final raw = prefs.getString(storageKey);
+
+    Map<String, dynamic> history = {};
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          history = decoded;
+        }
+      } catch (_) {}
+    }
+
+    final today = referenceDate ?? DateTime.now();
+    final List<Map<String, dynamic>> result = [];
+    for (int i = 6; i >= 0; i--) {
+      final dt = today.subtract(Duration(days: i));
+      final key = _formatDateKey(dt);
+      final entry = history[key] is Map ? history[key] as Map : null;
+      result.add({
+        'date': key,
+        'dayLabel': _indonesianWeekdayShort(dt.weekday),
+        'minutes': (entry?['minutes'] as num?)?.toInt() ?? 0,
+        'stars': (entry?['stars'] as num?)?.toInt() ?? 0,
+        'isToday': i == 0,
+      });
+    }
+    return result;
+  }
 
   // --- KOSTUM & AKSESORI SAHABAT (AVATAR DRESS-UP) ---
   static Future<List<String>> getUnlockedAccessories() async {
@@ -570,6 +722,9 @@ class StorageService {
     }
     await prefs.setString(_keyPlayTimeDate, today);
     await prefs.setInt(_keyPlayTimeSeconds, current + seconds);
+    if (seconds >= 60) {
+      await recordDailyActivity(addMinutes: seconds ~/ 60);
+    }
   }
 
   static Future<void> resetTodayPlayTime() async {
@@ -901,6 +1056,8 @@ class StorageService {
     await prefs.setString(_pKey(_keyLastVisitedIsland, slot), 'tracing');
     await prefs.setString(_pKey(_keyLearnedWords, slot), jsonEncode([]));
     await prefs.setString(_pKey(_keyNeedsPracticeWords, slot), jsonEncode([]));
+    await prefs.setString(_pKey(_keyCompletedColorings, slot), jsonEncode([]));
+    await prefs.setString(_pKey(_keyWeeklyActivity, slot), jsonEncode({}));
 
     for (final game in ['train', 'balloon', 'quiz', 'tracing', 'maze', 'counting']) {
       await prefs.setInt(_pKey('taman_kata_${game}_current_level', slot), 1);
