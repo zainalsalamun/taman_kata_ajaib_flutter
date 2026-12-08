@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:taman_kata_ajaib_flutter/models/dictionary_models.dart';
 import 'package:taman_kata_ajaib_flutter/models/game_models.dart';
 import 'package:taman_kata_ajaib_flutter/models/trophy_models.dart';
 import 'package:taman_kata_ajaib_flutter/services/storage_service.dart';
@@ -86,6 +87,18 @@ void main() {
       expect(ids.contains('counting_l2'), true);
       expect(ids.contains('counting_l3'), true);
       expect(ids.contains('counting_master'), true);
+      expect(ids.contains('coloring_artist'), true);
+      expect(ids.contains('coloring_master'), true);
+      expect(ids.contains('bilingual_explorer'), true);
+    });
+
+    test('DictionaryRepository provides English translations for every word', () {
+      expect(DictionaryRepository.allWords.isNotEmpty, true);
+      for (final word in DictionaryRepository.allWords) {
+        expect(DictionaryRepository.englishTranslations.containsKey(word.id), true);
+        expect(word.englishWord.isNotEmpty, true);
+      }
+      expect(DictionaryRepository.searchWords('apple').any((w) => w.id == 'dict_apel'), true);
     });
   });
 
@@ -181,6 +194,34 @@ void main() {
 
       // Invalid JSON fails safely
       expect(await StorageService.importAllDataJson('invalid_json'), false);
+    });
+
+    test('Coloring progress, Bilingual mode, Calm mode & 7-Day Activity history persist cleanly', () async {
+      await StorageService.saveBilingualMode(true);
+      await StorageService.saveCalmMode(true);
+      expect(await StorageService.getBilingualMode(), true);
+      expect(await StorageService.getCalmMode(), true);
+
+      final done1 = await StorageService.markColoringCompleted('rumah');
+      final done2 = await StorageService.markColoringCompleted('bunga');
+      expect(done1, ['rumah']);
+      expect(done2.length, 2);
+
+      final refDate = DateTime(2026, 12, 7);
+      await StorageService.recordDailyActivity(addMinutes: 10, addStars: 15, date: refDate);
+      await StorageService.recordDailyActivity(
+        addMinutes: 5,
+        addStars: 8,
+        date: refDate.subtract(const Duration(days: 2)),
+      );
+
+      final weekly = await StorageService.getWeeklyActivityHistory(referenceDate: refDate);
+      expect(weekly.length, 7);
+      expect(weekly.last['isToday'], true);
+      expect(weekly.last['minutes'], 10);
+      expect(weekly.last['stars'], 15);
+      expect(weekly[4]['minutes'], 5);
+      expect(weekly[4]['stars'], 8);
     });
   });
 }
