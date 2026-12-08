@@ -47,6 +47,7 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
   List<String> _learnedWords = [];
   bool _isLoading = true;
   bool _syllableColorMode = true;
+  bool _bilingualMode = false;
 
   // Flashcard 3D Mode State
   bool _isFlashcardMode = false;
@@ -89,12 +90,32 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
   void _loadLearnedState() async {
     final learned = await StorageService.getLearnedWords();
     final colorMode = await StorageService.getSyllableColorMode();
+    final bilingual = await StorageService.getBilingualMode();
     if (mounted) {
       setState(() {
         _learnedWords = learned;
         _syllableColorMode = colorMode;
+        _bilingualMode = bilingual;
         _isLoading = false;
       });
+    }
+  }
+
+  void _toggleBilingualMode() async {
+    HapticFeedback.selectionClick();
+    _audio.playSfx('sparkle');
+    final next = !_bilingualMode;
+    setState(() {
+      _bilingualMode = next;
+    });
+    await StorageService.saveBilingualMode(next);
+    if (next) {
+      await StorageService.addTrophy('bilingual_explorer');
+      _audio.speak(
+        'Mode Bilingual aktif! Sekarang kamu bisa belajar kosakata Indonesia dan Inggris bersama Miko!',
+      );
+    } else {
+      _audio.speak('Mode Bahasa Indonesia aktif!');
     }
   }
 
@@ -109,6 +130,7 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
       final q = _searchQuery.trim().toLowerCase();
       list = list.where((w) {
         return w.word.toLowerCase().contains(q) ||
+            w.englishWord.toLowerCase().contains(q) ||
             w.syllables.any((s) => s.toLowerCase().contains(q)) ||
             w.sentence.toLowerCase().contains(q);
       }).toList();
@@ -451,6 +473,7 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
       builder: (ctx) => _WordInspectorDialog(
         word: word,
         isNewlyLearned: wasNewlyLearned,
+        bilingualMode: _bilingualMode,
         audio: _audio,
       ),
     );
@@ -607,6 +630,37 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  GestureDetector(
+                    onTap: _toggleBilingualMode,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.only(right: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                      decoration: BoxDecoration(
+                        gradient: _bilingualMode
+                            ? const LinearGradient(
+                                colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+                              )
+                            : null,
+                        color: _bilingualMode ? null : const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: _bilingualMode
+                              ? const Color(0xFF4338CA)
+                              : const Color(0xFFCBD5E1),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Text(
+                        _bilingualMode ? '🇮🇩🇬🇧 EN ON' : '🇮🇩 ID',
+                        style: GoogleFonts.fredoka(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                          color: _bilingualMode ? Colors.white : const Color(0xFF475569),
+                        ),
+                      ),
+                    ),
+                  ),
                   Container(
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
@@ -1077,6 +1131,28 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+
+                    if (_bilingualMode) ...[
+                      const SizedBox(height: 2),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEDE9FE),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFC4B5FD)),
+                        ),
+                        child: Text(
+                          '🇬🇧 ${word.englishWord}',
+                          style: GoogleFonts.fredoka(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF5B21B6),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
 
                     const SizedBox(height: 3),
 
@@ -2026,6 +2102,32 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
                   letterSpacing: 1.5,
                 ),
               ),
+              if (_bilingualMode) ...[
+                const SizedBox(height: 4),
+                GestureDetector(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    _audio.playSfx('ding');
+                    _audio.speak('${word.word} dalam bahasa Inggris adalah ${word.englishWord}');
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEDE9FE),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFA78BFA), width: 1.5),
+                    ),
+                    child: Text(
+                      '🇬🇧 ${word.englishWord} 🔊',
+                      style: GoogleFonts.fredoka(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFF5B21B6),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
 
               // Interactive Syllable Pills
@@ -2208,11 +2310,13 @@ class _DictionaryScreenState extends State<DictionaryScreen> with TickerProvider
 class _WordInspectorDialog extends StatefulWidget {
   final DictionaryWordItem word;
   final bool isNewlyLearned;
+  final bool bilingualMode;
   final AudioService audio;
 
   const _WordInspectorDialog({
     required this.word,
     required this.isNewlyLearned,
+    this.bilingualMode = false,
     required this.audio,
   });
 
@@ -2370,6 +2474,34 @@ class _WordInspectorDialogState extends State<_WordInspectorDialog>
                                         ),
                                       ),
                                     ),
+                                    if (widget.bilingualMode) ...[
+                                      const SizedBox(height: 6),
+                                      GestureDetector(
+                                        onTap: () {
+                                          HapticFeedback.selectionClick();
+                                          widget.audio.playSfx('ding');
+                                          widget.audio.speak(
+                                            'Bahasa Inggris dari ${word.word} adalah ${word.englishWord}!',
+                                          );
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFEDE9FE),
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(color: const Color(0xFFA78BFA), width: 1.5),
+                                          ),
+                                          child: Text(
+                                            '🇬🇧 Inggris: ${word.englishWord} 🔊',
+                                            style: GoogleFonts.fredoka(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: const Color(0xFF5B21B6),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),
