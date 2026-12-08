@@ -4,9 +4,9 @@
 
 ---
 
-## 🏝️ 9 Pulau Petualangan & Wahana Belajar Utama
+## 🏝️ 10 Pulau Petualangan & Wahana Belajar Utama
 
-Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinamis (Siang, Senja, Malam), kapal layar beranimasi, peti harta karun harian, **Xilofon Pelangi Suku Kata**, dan 9 wahana belajar bertingkat:
+Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinamis (Siang, Senja, Malam), kapal layar beranimasi, peti harta karun harian, **Xilofon Pelangi Suku Kata**, dan 10 wahana belajar bertingkat:
 
 ### 1. Dermaga Jejak Huruf (Letter, Number & Shape Tracing) — *Usia 3–5 Tahun*
 * **3 Sub-Mode Alfabet (Tingkat 1)**:
@@ -42,14 +42,18 @@ Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinami
 ### 7. Kastil Dongeng Ajaib (Interactive Storybook) — *Membaca Cerita*
 * Perpustakaan buku cerita bergambar dengan fitur **Narasi Karaoke** (penyorotan kata demi kata saat dibacakan), objek ilustrasi yang bisa disentuh, serta **Kuis Pemahaman Bacaan** di akhir cerita.
 
-### 8. Perpustakaan Kamus Ajaib, Flashcard 3D & Memori Kembar — *50+ Kosakata*
-* Eksplorasi puluhan kosakata bergambar lintas kategori dengan filter alfabet `A–Z`, pemecah suku kata bersuara, opsi **Ejaan Berwarna ramah disleksia**, contoh kalimat, mode **Kartu Pintar (Flashcard 3D)**, serta mini-game **🧠 Memori Kembar** (*sight-word memory match*).
+### 8. Perpustakaan Kamus Ajaib, Flashcard 3D, Memori Kembar & Mode Bilingual (`🇮🇩 ID ↔ 🇬🇧 EN`) — *50+ Kosakata*
+* Eksplorasi puluhan kosakata bergambar lintas kategori dengan filter alfabet `A–Z`, pemecah suku kata bersuara, opsi **Ejaan Berwarna ramah disleksia**, toggle **Mode Bilingual Indonesia–Inggris**, contoh kalimat, mode **Kartu Pintar (Flashcard 3D)**, serta mini-game **🧠 Memori Kembar** (*sight-word memory match*).
 
 ### 9. Pulau Berhitung Ajaib (Calistung Early Math) — *Usia 4–7 Tahun*
 * Wahana matematika awal 3 tingkat bertahap dengan interaksi sentuh-untuk-menghitung bersuara (*1-to-1 correspondence*):
   * **Tingkat 1 (`🔢 Hitung 1–10`)**: Menghitung benda visual satu per satu sambil mendengar angka diucapkan lantang (`Satu`, `Dua`, ... `Sepuluh`).
   * **Tingkat 2 (`➕ Penjumlahan Ceria`)**: Menjumlahkan dua keranjang objek bergambar hingga 10.
   * **Tingkat 3 (`➖ Pengurangan Ceria`)**: Pengurangan visual dengan tanda silang objek yang diambil sehingga anak mudah melihat sisa benda.
+
+### 10. Studio Mewarnai Ajaib (*Magic Coloring Book*) — *Kreativitas Warna*
+* 6 kanvas ilustrasi vektor (*Rumah Ajaib, Bunga Pelangi, Ikan Tropis, Pesawat Ajaib, Kucing Miko, Roket Angkasa*) dengan mode **🪣 Isi Warna** (*tap-to-fill*) dan **🖌️ Kuas Bebas**.
+* 12 warna krayon bersuara (mendukung Indonesia & Inggris saat Mode Bilingual aktif), tombol **↩️ Undo**, **🧹 Bersihkan**, dan **📸 Potret Karya PNG**.
 
 ---
 
@@ -58,13 +62,14 @@ Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinami
 * **👨‍👩‍👧‍👦 Multi-Profil Anak (3 Slot: Kakak & Adik)**: Progres bintang, level, trofi, kata sulit, dan aksesori tersimpan terpisah untuk hingga 3 anak di satu perangkat.
 * **👑 Aksesori Dress-Up Avatar**: 6 aksesori karakter (Mahkota Emas, Topi Sarjana, Pita Ajaib, Bintang Kejora, Topi Penyihir) yang bisa dipilih anak.
 * **🎹 Xilofon Pelangi Suku Kata**: Alat musik fonik 8 nada (C5–C6) di Peta Utama dengan mode **Irama Kata** & **Musik Bebas**.
-* **🌈 Mode Ejaan Suku Kata Berwarna (Ramah Disleksia)**: Pemecah suku kata bahasa Indonesia otomatis di Buku Dongeng dan Kamus Ajaib.
+* **🌈 Mode Ejaan Suku Kata Berwarna (Ramah Disleksia) & 🌿 Mode Tenang (Ramah Sensorik)**: Pemecah suku kata otomatis, serta opsi *Calm Mode* untuk meredam animasi kembang api & musik latar dengan tempo suara lembut.
+* **🇬🇧 Mode Bilingual Ringan (`ID ↔ EN`)**: Toggle opsional untuk mengenalkan kosakata Inggris dasar di Kamus Ajaib, Flashcard 3D, dan krayon warna.
 * **🎙️ Suaraku Ajaib (Voice Recording & Galeri Suara)**: Anak dapat merekam suaranya sendiri saat menirukan pelafalan huruf atau kata dan mendengarkannya kembali di Galeri Suara.
 * **📅 Misi Harian & Runtutan Belajar 7 Hari (*Daily Missions & 7-Day Streak*)**: 3 misi harian otomatis dengan hadiah bintang ekstra dan Peti Emas Mingguan.
 * **🎡 Roda Hadiah Harian (*Daily Reward Spin*)**: Hadiah bintang dan stiker kejutan setiap hari saat membuka aplikasi.
 * **🏆 Galeri Trofi & 📜 Piagam Kelulusan Juara**: Lemari piala interaktif (30+ trofi pencapaian) serta Sertifikat Digital bernama profil anak.
-* **🔒 Zona Orang Tua (*Parental Gate*), Kata Khusus & Backup/Restore JSON**:
-  * Dilindungi soal matematika untuk melihat **Rapor Belajar Anak**, **Diagnostik Kata Perlu Dilatih**, **Pembuat Kata Khusus Orang Tua**, **Backup & Restore JSON Offline**, **Lemari Trofi**, **Galeri Rekaman Suara**, pengaturan suara/kecepatan bicara TTS, serta pembatas waktu bermain otomatis (*Rest Time Reminder*).
+* **🔒 Zona Orang Tua (*Parental Gate*), Grafik 7 Hari, Kata Khusus & Backup/Restore JSON**:
+  * Dilindungi soal matematika untuk melihat **Rapor Belajar Anak**, **Grafik Aktivitas 7 Hari Terakhir & Rekomendasi Harian**, **Diagnostik Kata Perlu Dilatih**, **Pembuat Kata Khusus Orang Tua**, **Backup & Restore JSON Offline**, **Lemari Trofi**, **Galeri Rekaman Suara**, pengaturan suara/kecepatan bicara TTS, serta pembatas waktu bermain otomatis (*Rest Time Reminder*).
 * **🎨 Grafis Vektor Mandiri (*Custom Canvas Painter*) & Offline-First**: Seluruh ilustrasi objek, karakter, dan efek kembang api digambar secara prosedural dengan `CustomPainter`, tajam di segala ukuran layar (Mobile & Tablet, Portrait & Landscape) dan berjalan 100% tanpa internet.
 
 ---
@@ -91,6 +96,7 @@ lib/
 │   ├── storybook_screen.dart                # Wahana buku dongeng karaoke & kuis bacaan
 │   ├── dictionary_screen.dart               # Wahana kamus bergambar, flashcard 3D & memori kembar
 │   ├── counting_screen.dart                 # Wahana Pulau Berhitung Ajaib (Hitung 1-10, +, -)
+│   ├── coloring_screen.dart                 # Wahana Studio Mewarnai Ajaib (6 kanvas vektor & PNG)
 │   └── sticker_playground_screen.dart       # Kanvas kreasi taman stiker & potret karya PNG
 ├── services/
 │   ├── audio_service.dart                   # Layanan efek suara, BGM & Text-to-Speech (id-ID)
