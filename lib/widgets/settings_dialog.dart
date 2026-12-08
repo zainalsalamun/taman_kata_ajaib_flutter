@@ -28,6 +28,8 @@ class _SettingsDialogState extends State<SettingsDialog> {
   final AudioService _audio = AudioService();
   bool _isPlayingTest = false;
   bool _syllableColorMode = true;
+  bool _bilingualMode = false;
+  bool _calmMode = false;
 
   @override
   void initState() {
@@ -37,9 +39,13 @@ class _SettingsDialogState extends State<SettingsDialog> {
 
   void _loadReadingPrefs() async {
     final mode = await StorageService.getSyllableColorMode();
+    final bilingual = await StorageService.getBilingualMode();
+    final calm = await StorageService.getCalmMode();
     if (mounted) {
       setState(() {
         _syllableColorMode = mode;
+        _bilingualMode = bilingual;
+        _calmMode = calm;
       });
     }
   }
@@ -643,6 +649,127 @@ class _SettingsDialogState extends State<SettingsDialog> {
                                   _syllableColorMode = val;
                                 });
                                 await StorageService.saveSyllableColorMode(val);
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Bilingual Mode (ID <-> EN) Toggle
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(7),
+                              decoration: BoxDecoration(
+                                color: _bilingualMode
+                                    ? const Color(0xFFEDE9FE)
+                                    : const Color(0xFFF1F5F9),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Text('🇬🇧', style: TextStyle(fontSize: 16)),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Mode Bilingual Kamus (ID ↔ EN)',
+                                    style: GoogleFonts.fredoka(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: const Color(0xFF1E293B),
+                                    ),
+                                  ),
+                                  Text(
+                                    'Tampilkan kosakata Inggris dasar di Kamus, Flashcard 3D & Krayon Warna',
+                                    style: GoogleFonts.nunito(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: _bilingualMode,
+                              activeThumbColor: const Color(0xFF7C3AED),
+                              onChanged: (val) async {
+                                setState(() {
+                                  _bilingualMode = val;
+                                });
+                                await StorageService.saveBilingualMode(val);
+                                if (val) {
+                                  await StorageService.addTrophy('bilingual_explorer');
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Calm / Low-Stimulation Sensory-Friendly Mode Toggle
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(7),
+                              decoration: BoxDecoration(
+                                color: _calmMode
+                                    ? const Color(0xFFDCFCE7)
+                                    : const Color(0xFFF1F5F9),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Text('🌿', style: TextStyle(fontSize: 16)),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Mode Tenang (Ramah Sensorik)',
+                                    style: GoogleFonts.fredoka(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: const Color(0xFF1E293B),
+                                    ),
+                                  ),
+                                  Text(
+                                    'Meredam efek kembang api & musik latar, tempo suara lebih lembut',
+                                    style: GoogleFonts.nunito(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: _calmMode,
+                              activeThumbColor: const Color(0xFF059669),
+                              onChanged: (val) async {
+                                setState(() {
+                                  _calmMode = val;
+                                });
+                                await _audio.setCalmMode(val);
                               },
                             ),
                           ],
