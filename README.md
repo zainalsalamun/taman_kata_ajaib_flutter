@@ -4,15 +4,16 @@
 
 ---
 
-## 🏝️ 10 Pulau Petualangan & Wahana Belajar Utama
+## 🏝️ 11 Pulau Petualangan & Wahana Belajar Utama
 
-Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinamis (Siang, Senja, Malam), kapal layar beranimasi, peti harta karun harian, **Xilofon Pelangi Suku Kata**, dan 10 wahana belajar bertingkat:
+Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinamis (Siang, Senja, Malam), kapal layar beranimasi, peti harta karun harian, **Xilofon Pelangi Suku Kata**, **Rumah Sahabat Miko**, dan 11 wahana belajar bertingkat:
 
-### 1. Dermaga Jejak Huruf (Letter, Number & Shape Tracing) — *Usia 3–5 Tahun*
-* **3 Sub-Mode Alfabet (Tingkat 1)**:
+### 1. Dermaga Jejak Huruf (Letter, Name, Number & Shape Tracing) — *Usia 3–5 Tahun*
+* **4 Sub-Mode Alfabet (Tingkat 1)**:
   * **Huruf Besar (`A–Z`)**: Latihan motorik halus menulis huruf kapital lengkap dengan panduan titik dan contoh kata.
   * **Huruf Kecil (`a–z`)**: Latihan menulis 26 huruf kecil untuk membiasakan anak membaca buku cerita.
   * **Mini-Game Pasangan Huruf (`Aa`)**: Mencocokkan induk huruf besar (`A–Z`) dengan anak huruf kecilnya (`a–z`).
+  * **Mode Tulis Namaku (`✨ Namaku`)**: Otomatis menyusun panduan menulis huruf demi huruf dari **nama profil anak sendiri** menjadi kartu nama berkilau.
 * **Tingkat 2 (Angka `1–10`) & Tingkat 3 (Bentuk Geometri)**: Menulis angka dan menggambar bentuk dasar (Lingkaran, Segitiga, Persegi, Bintang, Hati).
 * **Mode Panduan vs Mode Mandiri**: Dilengkapi garis bantu 3 baris (*kindergarten ruling*) serta 7 pilihan **Kuas Ajaib** (termasuk *Kuas Pelangi* dan *Pena Bintang Glitter*).
 
@@ -39,8 +40,8 @@ Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinami
 ### 6. Lembah Labirin Kata (Word Maze) — *Usia 4–7 Tahun*
 * Memandu maskot Miko menyusuri labirin untuk menjemput urutan huruf (Tingkat 1), 2 suku kata (Tingkat 2), dan 3 suku kata (Tingkat 3) menuju peti harta karun.
 
-### 7. Kastil Dongeng Ajaib (Interactive Storybook) — *Membaca Cerita*
-* Perpustakaan buku cerita bergambar dengan fitur **Narasi Karaoke** (penyorotan kata demi kata saat dibacakan), objek ilustrasi yang bisa disentuh, serta **Kuis Pemahaman Bacaan** di akhir cerita.
+### 7. Kastil Dongeng Ajaib & Mode Baca Mandiri (Interactive Storybook) — *Membaca Cerita*
+* Perpustakaan buku cerita bergambar dengan fitur **Narasi Karaoke** (penyorotan kata demi kata saat dibacakan), opsi **📖 Mode Baca Mandiri** (mematikan narasi otomatis agar anak berlatih membaca sendiri & mengetuk kata sulit untuk dieja suku katanya), objek ilustrasi yang bisa disentuh, serta **Kuis Pemahaman Bacaan** di akhir cerita.
 
 ### 8. Perpustakaan Kamus Ajaib, Flashcard 3D, Memori Kembar & Mode Bilingual (`🇮🇩 ID ↔ 🇬🇧 EN`) — *50+ Kosakata*
 * Eksplorasi puluhan kosakata bergambar lintas kategori dengan filter alfabet `A–Z`, pemecah suku kata bersuara, opsi **Ejaan Berwarna ramah disleksia**, toggle **Mode Bilingual Indonesia–Inggris**, contoh kalimat, mode **Kartu Pintar (Flashcard 3D)**, serta mini-game **🧠 Memori Kembar** (*sight-word memory match*).
@@ -55,9 +56,17 @@ Aplikasi ini menyajikan **Peta Kepulauan Kata Ajaib** dengan siklus cuaca dinami
 * 6 kanvas ilustrasi vektor (*Rumah Ajaib, Bunga Pelangi, Ikan Tropis, Pesawat Ajaib, Kucing Miko, Roket Angkasa*) dengan mode **🪣 Isi Warna** (*tap-to-fill*) dan **🖌️ Kuas Bebas**.
 * 12 warna krayon bersuara (mendukung Indonesia & Inggris saat Mode Bilingual aktif), tombol **↩️ Undo**, **🧹 Bersihkan**, dan **📸 Potret Karya PNG**.
 
+### 11. Kebun Pola & Logika (*Pattern, Sorting & Comparison*) — *Usia 4–7 Tahun*
+* Wahana logika kognitif pra-matematika 3 tingkat:
+  * **Tingkat 1 (`🧩 Lengkapi Pola`)**: Melengkapi urutan pola visual (`ABAB`, `AAB`, `ABC`).
+  * **Tingkat 2 (`🧺 Kelompokkan Benda`)**: Memilah benda ke keranjang kategori (*Buah & Sayur, Hewan, Kendaraan*).
+  * **Tingkat 3 (`⚖️ Bandingkan Jumlah`)**: Membandingkan dua keranjang gambar (*Lebih Banyak `>` / Lebih Sedikit `<` / Sama Banyak `=`*).
+
 ---
 
 ## 🌟 Fitur Pendukung, Gamifikasi & Zona Orang Tua
+
+* **🏡 Rumah Sahabat Miko (*Virtual Pet & Pohon Kata Ajaib*)**: Anak dapat mengelus avatarnya, menukar bintang dengan camilan sehat (*Apel, Roti, Pisang, Wortel*), serta menyiram **Pohon Kata Ajaib** hingga tumbuh penuh dan panen **+10 Bintang**!
 
 * **👨‍👩‍👧‍👦 Multi-Profil Anak (3 Slot: Kakak & Adik)**: Progres bintang, level, trofi, kata sulit, dan aksesori tersimpan terpisah untuk hingga 3 anak di satu perangkat.
 * **👑 Aksesori Dress-Up Avatar**: 6 aksesori karakter (Mahkota Emas, Topi Sarjana, Pita Ajaib, Bintang Kejora, Topi Penyihir) yang bisa dipilih anak.
@@ -97,6 +106,7 @@ lib/
 │   ├── dictionary_screen.dart               # Wahana kamus bergambar, flashcard 3D & memori kembar
 │   ├── counting_screen.dart                 # Wahana Pulau Berhitung Ajaib (Hitung 1-10, +, -)
 │   ├── coloring_screen.dart                 # Wahana Studio Mewarnai Ajaib (6 kanvas vektor & PNG)
+│   ├── logic_garden_screen.dart             # Wahana Kebun Pola & Logika (Pola, Klasifikasi, Perbandingan)
 │   └── sticker_playground_screen.dart       # Kanvas kreasi taman stiker & potret karya PNG
 ├── services/
 │   ├── audio_service.dart                   # Layanan efek suara, BGM & Text-to-Speech (id-ID)
@@ -115,6 +125,7 @@ lib/
     ├── level_milestone_dialog.dart          # Dialog kenaikan tingkat belajar
     ├── level_selector_ribbon.dart           # Pita pemilih Tingkat 1, 2, dan 3
     ├── parental_gate_dialog.dart            # Dashboard orang tua (Trofi, Rapor, Waktu & Galeri Suara)
+    ├── pet_home_dialog.dart                 # Rumah Sahabat Miko (Virtual Pet & Pohon Kata Ajaib)
     ├── rest_time_dialog.dart                # Pengingat istirahat batas waktu layar
     ├── settings_dialog.dart                 # Pengaturan BGM, suara Miko, kecepatan bicara & profil
     ├── sticker_album_dialog.dart            # Toko penukaran bintang & koleksi stiker
