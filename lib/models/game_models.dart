@@ -105,6 +105,34 @@ class CountingQuestionData {
   });
 }
 
+class LogicQuestionData {
+  final String type; // 'pattern', 'sort', 'compare'
+  final String prompt;
+  final List<String> sequenceKeys;
+  final String itemKey;
+  final String itemLabel;
+  final String leftKey;
+  final int leftCount;
+  final String rightKey;
+  final int rightCount;
+  final String answer;
+  final List<String> choices;
+
+  const LogicQuestionData({
+    required this.type,
+    required this.prompt,
+    this.sequenceKeys = const [],
+    this.itemKey = '',
+    this.itemLabel = '',
+    this.leftKey = '',
+    this.leftCount = 0,
+    this.rightKey = '',
+    this.rightCount = 0,
+    required this.answer,
+    required this.choices,
+  });
+}
+
 class StickerItemData {
   final String id;
   final String name;
@@ -1261,7 +1289,7 @@ class GameRepository {
   // BALON KATA AJAIB (BALLOON) MULTI-LEVEL DATA
   // ==========================================
   static final List<BalloonWordData> balloonWordsLevel1 = [
-    BalloonWordData(target: "KUDA", illustrationKey: "kuda", choices: ["KUDA", "SAPI", "KERA", "KURA"]),
+    BalloonWordData(target: "KUDA", illustrationKey: "kuda", choices: ["KUDA", "SAPI", "KERA", "KURA-KURA"]),
     BalloonWordData(target: "MATA", illustrationKey: "mata", choices: ["MATA", "MEJA", "MAMA", "MADU"]),
     BalloonWordData(target: "PISANG", illustrationKey: "pisang", choices: ["PISANG", "PIRING", "PAYUNG", "PINTU"]),
     BalloonWordData(target: "RUMAH", illustrationKey: "rumah", choices: ["RUMAH", "RUMPUT", "RUSA", "ROTI"]),
@@ -1272,13 +1300,13 @@ class GameRepository {
   ];
 
   static final List<BalloonWordData> balloonWordsLevel2 = [
-    BalloonWordData(target: "LARI", illustrationKey: "kuda", choices: ["LARI", "LAMA", "LACI", "LALU"]),
+    BalloonWordData(target: "LARI", illustrationKey: "kuda", choices: ["LARI", "TIDUR", "LACI", "DUDUK"]),
     BalloonWordData(target: "TERBANG", illustrationKey: "burung", choices: ["TERBANG", "TERANG", "TERJUN", "TERBIT"]),
-    BalloonWordData(target: "LOMPAT", illustrationKey: "domba", choices: ["LOMPAT", "LEMPAR", "LONCAT", "LUMBA"]),
+    BalloonWordData(target: "LOMPAT", illustrationKey: "domba", choices: ["LOMPAT", "LEMPAR", "JALAN", "LUMBA-LUMBA"]),
     BalloonWordData(target: "SENANG", illustrationKey: "kucing", choices: ["SENANG", "TENANG", "MENANG", "RENANG"]),
     BalloonWordData(target: "BERSIH", illustrationKey: "rumah", choices: ["BERSIH", "BENIH", "BASAH", "BEDAK"]),
-    BalloonWordData(target: "MANIS", illustrationKey: "ceri", choices: ["MANIS", "MINIS", "MANDI", "MAWIS"]),
-    BalloonWordData(target: "CEPAT", illustrationKey: "mobil", choices: ["CEPAT", "CATAT", "CEKAT", "CAPAI"]),
+    BalloonWordData(target: "MANIS", illustrationKey: "ceri", choices: ["MANIS", "PEDAS", "MANDI", "ASAM"]),
+    BalloonWordData(target: "CEPAT", illustrationKey: "mobil", choices: ["CEPAT", "CATAT", "LAMBAT", "LELAH"]),
     BalloonWordData(target: "TERANG", illustrationKey: "bintang", choices: ["TERANG", "TENANG", "TERBIT", "TELUR"]),
   ];
 
@@ -2207,6 +2235,230 @@ class GameRepository {
       case 1:
       default:
         return countingLevel1;
+    }
+  }
+
+  // ==========================================
+  // KEBUN POLA & LOGIKA (LOGIC GARDEN) 3-LEVEL DATA
+  // ==========================================
+  static const List<LogicQuestionData> logicLevel1 = [
+    LogicQuestionData(
+      type: 'pattern',
+      prompt: 'Lengkapi polanya! Apel, Pisang, Apel... selanjutnya apa ya?',
+      sequenceKeys: ['apel', 'pisang', 'apel'],
+      answer: 'pisang',
+      choices: ['pisang', 'bola', 'kucing'],
+    ),
+    LogicQuestionData(
+      type: 'pattern',
+      prompt: 'Bintang, Bulan, Bintang... gambar berikutnya yang mana?',
+      sequenceKeys: ['bintang', 'bulan', 'bintang'],
+      answer: 'bulan',
+      choices: ['bulan', 'apel', 'mobil'],
+    ),
+    LogicQuestionData(
+      type: 'pattern',
+      prompt: 'Kucing, Ikan, Kucing... ayo lanjutkan polanya!',
+      sequenceKeys: ['kucing', 'ikan', 'kucing'],
+      answer: 'ikan',
+      choices: ['ikan', 'topi', 'bunga'],
+    ),
+    LogicQuestionData(
+      type: 'pattern',
+      prompt: 'Bola, Buku, Bola... gambar apa yang cocok selanjutnya?',
+      sequenceKeys: ['bola', 'buku', 'bola'],
+      answer: 'buku',
+      choices: ['buku', 'ceri', 'kuda'],
+    ),
+    LogicQuestionData(
+      type: 'pattern',
+      prompt: 'Bunga, Bunga, Bintang, Bunga, Bunga... selanjutnya apa?',
+      sequenceKeys: ['bunga', 'bunga', 'bintang', 'bunga', 'bunga'],
+      answer: 'bintang',
+      choices: ['bintang', 'pisang', 'ikan'],
+    ),
+    LogicQuestionData(
+      type: 'pattern',
+      prompt: 'Apel, Apel, Jeruk, Apel, Apel... ayo tebak berikutnya!',
+      sequenceKeys: ['apel', 'apel', 'jeruk', 'apel', 'apel'],
+      answer: 'jeruk',
+      choices: ['jeruk', 'bola', 'buku'],
+    ),
+    LogicQuestionData(
+      type: 'pattern',
+      prompt: 'Mobil, Sepeda, Pesawat, Mobil, Sepeda... selanjutnya?',
+      sequenceKeys: ['mobil', 'sepeda', 'pesawat', 'mobil', 'sepeda'],
+      answer: 'pesawat',
+      choices: ['pesawat', 'apel', 'kucing'],
+    ),
+    LogicQuestionData(
+      type: 'pattern',
+      prompt: 'Ceri, Pisang, Jeruk, Ceri, Pisang... lengkapi polanya!',
+      sequenceKeys: ['ceri', 'pisang', 'jeruk', 'ceri', 'pisang'],
+      answer: 'jeruk',
+      choices: ['jeruk', 'domba', 'topi'],
+    ),
+  ];
+
+  static const List<LogicQuestionData> logicLevel2 = [
+    LogicQuestionData(
+      type: 'sort',
+      prompt: 'Masukkan APEL ke keranjang kelompok yang tepat!',
+      itemKey: 'apel',
+      itemLabel: 'APEL',
+      answer: 'buah',
+      choices: ['buah', 'hewan', 'kendaraan'],
+    ),
+    LogicQuestionData(
+      type: 'sort',
+      prompt: 'KUCING termasuk kelompok yang mana ya?',
+      itemKey: 'kucing',
+      itemLabel: 'KUCING',
+      answer: 'hewan',
+      choices: ['buah', 'hewan', 'kendaraan'],
+    ),
+    LogicQuestionData(
+      type: 'sort',
+      prompt: 'Masukkan MOBIL ke keranjang yang sesuai!',
+      itemKey: 'mobil',
+      itemLabel: 'MOBIL',
+      answer: 'kendaraan',
+      choices: ['buah', 'hewan', 'kendaraan'],
+    ),
+    LogicQuestionData(
+      type: 'sort',
+      prompt: 'PISANG masuk ke keranjang yang mana?',
+      itemKey: 'pisang',
+      itemLabel: 'PISANG',
+      answer: 'buah',
+      choices: ['buah', 'hewan', 'kendaraan'],
+    ),
+    LogicQuestionData(
+      type: 'sort',
+      prompt: 'IKAN berenang lincah! Masuk kelompok apa ya?',
+      itemKey: 'ikan',
+      itemLabel: 'IKAN',
+      answer: 'hewan',
+      choices: ['buah', 'hewan', 'kendaraan'],
+    ),
+    LogicQuestionData(
+      type: 'sort',
+      prompt: 'PESAWAT terbang di angkasa! Pilih keranjangnya!',
+      itemKey: 'pesawat',
+      itemLabel: 'PESAWAT',
+      answer: 'kendaraan',
+      choices: ['buah', 'hewan', 'kendaraan'],
+    ),
+    LogicQuestionData(
+      type: 'sort',
+      prompt: 'WORTEL renyah dan sehat! Masuk kelompok mana?',
+      itemKey: 'wortel',
+      itemLabel: 'WORTEL',
+      answer: 'buah',
+      choices: ['buah', 'hewan', 'kendaraan'],
+    ),
+    LogicQuestionData(
+      type: 'sort',
+      prompt: 'DOMBA berbulu lembut! Masukkan ke kelompok yang tepat!',
+      itemKey: 'domba',
+      itemLabel: 'DOMBA',
+      answer: 'hewan',
+      choices: ['buah', 'hewan', 'kendaraan'],
+    ),
+  ];
+
+  static const List<LogicQuestionData> logicLevel3 = [
+    LogicQuestionData(
+      type: 'compare',
+      prompt: 'Bandingkan keranjang kiri dan kanan! Keranjang kiri lebih banyak, lebih sedikit, atau sama?',
+      leftKey: 'apel',
+      leftCount: 4,
+      rightKey: 'apel',
+      rightCount: 2,
+      answer: 'more',
+      choices: ['more', 'less', 'equal'],
+    ),
+    LogicQuestionData(
+      type: 'compare',
+      prompt: 'Lihat bintang di kiri dan kanan! Jumlah kiri dibanding kanan bagaimana?',
+      leftKey: 'bintang',
+      leftCount: 2,
+      rightKey: 'bintang',
+      rightCount: 5,
+      answer: 'less',
+      choices: ['more', 'less', 'equal'],
+    ),
+    LogicQuestionData(
+      type: 'compare',
+      prompt: 'Hitung ikan di kedua keranjang! Apakah sama banyak?',
+      leftKey: 'ikan',
+      leftCount: 3,
+      rightKey: 'ikan',
+      rightCount: 3,
+      answer: 'equal',
+      choices: ['more', 'less', 'equal'],
+    ),
+    LogicQuestionData(
+      type: 'compare',
+      prompt: 'Bandingkan jumlah ceri di kiri dengan yang di kanan!',
+      leftKey: 'ceri',
+      leftCount: 6,
+      rightKey: 'ceri',
+      rightCount: 3,
+      answer: 'more',
+      choices: ['more', 'less', 'equal'],
+    ),
+    LogicQuestionData(
+      type: 'compare',
+      prompt: 'Ada 1 kucing di kiri dan 4 kucing di kanan. Keranjang kiri...',
+      leftKey: 'kucing',
+      leftCount: 1,
+      rightKey: 'kucing',
+      rightCount: 4,
+      answer: 'less',
+      choices: ['more', 'less', 'equal'],
+    ),
+    LogicQuestionData(
+      type: 'compare',
+      prompt: 'Hitung bola di kiri dan kanan! Mana jawaban yang tepat?',
+      leftKey: 'bola',
+      leftCount: 4,
+      rightKey: 'bola',
+      rightCount: 4,
+      answer: 'equal',
+      choices: ['more', 'less', 'equal'],
+    ),
+    LogicQuestionData(
+      type: 'compare',
+      prompt: 'Keranjang kiri punya 7 pisang, kanan punya 4 pisang. Keranjang kiri...',
+      leftKey: 'pisang',
+      leftCount: 7,
+      rightKey: 'pisang',
+      rightCount: 4,
+      answer: 'more',
+      choices: ['more', 'less', 'equal'],
+    ),
+    LogicQuestionData(
+      type: 'compare',
+      prompt: 'Bandingkan buku di kiri (3) dengan di kanan (6)!',
+      leftKey: 'buku',
+      leftCount: 3,
+      rightKey: 'buku',
+      rightCount: 6,
+      answer: 'less',
+      choices: ['more', 'less', 'equal'],
+    ),
+  ];
+
+  static List<LogicQuestionData> getLogicQuestions(int level) {
+    switch (level) {
+      case 2:
+        return logicLevel2;
+      case 3:
+        return logicLevel3;
+      case 1:
+      default:
+        return logicLevel1;
     }
   }
 }
