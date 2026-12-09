@@ -24,6 +24,7 @@ import 'screens/maze_screen.dart';
 import 'screens/dictionary_screen.dart';
 import 'screens/counting_screen.dart';
 import 'screens/coloring_screen.dart';
+import 'screens/logic_garden_screen.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
@@ -198,7 +199,7 @@ class _MainTabletScreenState extends State<MainTabletScreen> {
 
   void _addStars(int count) {
     setState(() {
-      _stars += count;
+      _stars = (_stars + count).clamp(0, 999999);
     });
     StorageService.saveStars(_stars);
     if (count > 0) {
@@ -233,6 +234,8 @@ class _MainTabletScreenState extends State<MainTabletScreen> {
         _mascotText = 'Ayo berhitung angka, penjumlahan, dan pengurangan bersama Miko!';
       } else if (route == 'coloring') {
         _mascotText = 'Pilih krayon warna favoritmu dan warnai gambarnya sesuka hati!';
+      } else if (route == 'logic') {
+        _mascotText = 'Ayo lengkapi pola, kelompokkan benda, dan bandingkan jumlah bersama Miko!';
       }
     });
   }
@@ -451,6 +454,11 @@ class _MainTabletScreenState extends State<MainTabletScreen> {
         );
       case 'coloring':
         return ColoringScreen(
+          onVictory: _addStars,
+          onBack: () => _navigateTo('map'),
+        );
+      case 'logic':
+        return LogicGardenScreen(
           onVictory: _addStars,
           onBack: () => _navigateTo('map'),
         );
