@@ -134,6 +134,16 @@ class DailyMissionPool {
       starReward: 2,
     ),
     DailyMissionItem(
+      id: 'pool_logic',
+      title: 'Selesaikan 3 Soal Logika',
+      description: 'Lengkapi pola & kelompokkan benda di Kebun Pola & Logika!',
+      icon: '🧩',
+      actionType: 'logic',
+      targetIslandRoute: 'logic',
+      targetCount: 3,
+      starReward: 2,
+    ),
+    DailyMissionItem(
       id: 'pool_voice',
       title: 'Rekam 1 Suara Emasmu',
       description: 'Sentuh mikrofon 🎙️ dan tirukan suara kata dengan percaya diri!',
