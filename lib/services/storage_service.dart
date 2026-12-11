@@ -43,6 +43,35 @@ class StorageService {
   static const String _keyBilingualMode = 'taman_kata_bilingual_mode';
   static const String _keyCalmMode = 'taman_kata_calm_mode';
   static const String _keyWeeklyActivity = 'taman_kata_weekly_activity';
+  static const String _keyPetHomeState = 'taman_kata_pet_home_state';
+
+  // --- RUMAH SAHABAT MIKO (VIRTUAL PET & POHON KATA AJAIB) ---
+  static Future<Map<String, dynamic>> getPetHomeState() async {
+    final prefs = await SharedPreferences.getInstance();
+    final slot = await getActiveProfileSlot();
+    final raw = prefs.getString(_pKey(_keyPetHomeState, slot));
+    final defaults = <String, dynamic>{
+      'happiness': 65,
+      'treeGrowth': 1, // 0..5 (5 = ready to harvest +10 stars!)
+      'mealsGiven': 0,
+      'harvests': 0,
+      'lastWateredDate': '',
+    };
+    if (raw == null || raw.isEmpty) return defaults;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return {...defaults, ...decoded};
+      }
+    } catch (_) {}
+    return defaults;
+  }
+
+  static Future<void> savePetHomeState(Map<String, dynamic> state) async {
+    final prefs = await SharedPreferences.getInstance();
+    final slot = await getActiveProfileSlot();
+    await prefs.setString(_pKey(_keyPetHomeState, slot), jsonEncode(state));
+  }
 
   // --- STUDIO MEWARNAI AJAIB (COLORING) ---
   static Future<List<String>> getCompletedColorings() async {
@@ -1023,7 +1052,7 @@ class StorageService {
     await prefs.setInt(_pKey(_keyBalloonIndex, slot), 0);
     await prefs.setInt(_pKey(_keyQuizIndex, slot), 0);
 
-    for (final game in ['train', 'balloon', 'quiz', 'tracing', 'maze', 'counting']) {
+    for (final game in ['train', 'balloon', 'quiz', 'tracing', 'maze', 'counting', 'logic']) {
       await prefs.setInt(_pKey('taman_kata_${game}_current_level', slot), 1);
       await prefs.setInt(_pKey('taman_kata_${game}_l1_index', slot), 0);
       await prefs.setInt(_pKey('taman_kata_${game}_l2_index', slot), 0);
@@ -1059,7 +1088,7 @@ class StorageService {
     await prefs.setString(_pKey(_keyCompletedColorings, slot), jsonEncode([]));
     await prefs.setString(_pKey(_keyWeeklyActivity, slot), jsonEncode({}));
 
-    for (final game in ['train', 'balloon', 'quiz', 'tracing', 'maze', 'counting']) {
+    for (final game in ['train', 'balloon', 'quiz', 'tracing', 'maze', 'counting', 'logic']) {
       await prefs.setInt(_pKey('taman_kata_${game}_current_level', slot), 1);
       await prefs.setInt(_pKey('taman_kata_${game}_unlocked_level', slot), 1);
       await prefs.setInt(_pKey('taman_kata_${game}_l1_index', slot), 0);
