@@ -90,6 +90,42 @@ void main() {
       expect(ids.contains('coloring_artist'), true);
       expect(ids.contains('coloring_master'), true);
       expect(ids.contains('bilingual_explorer'), true);
+      expect(ids.contains('logic_l1'), true);
+      expect(ids.contains('logic_l2'), true);
+      expect(ids.contains('logic_l3'), true);
+      expect(ids.contains('logic_master'), true);
+      expect(ids.contains('my_name_writer'), true);
+      expect(ids.contains('independent_reader'), true);
+      expect(ids.contains('pet_caretaker'), true);
+      expect(ids.contains('magic_tree_harvester'), true);
+    });
+
+    test('Logic Garden 3 levels have valid pattern, sort, and compare answers', () {
+      final l1 = GameRepository.getLogicQuestions(1);
+      final l2 = GameRepository.getLogicQuestions(2);
+      final l3 = GameRepository.getLogicQuestions(3);
+
+      expect(l1.length, 8);
+      expect(l2.length, 8);
+      expect(l3.length, 8);
+
+      for (final q in l1) {
+        expect(q.type, 'pattern');
+        expect(q.sequenceKeys.isNotEmpty, true);
+        expect(q.choices.contains(q.answer), true);
+      }
+      for (final q in l2) {
+        expect(q.type, 'sort');
+        expect(q.choices.contains(q.answer), true);
+      }
+      for (final q in l3) {
+        expect(q.type, 'compare');
+        final expected = q.leftCount > q.rightCount
+            ? 'more'
+            : (q.leftCount < q.rightCount ? 'less' : 'equal');
+        expect(q.answer, expected);
+        expect(q.choices.contains(q.answer), true);
+      }
     });
 
     test('DictionaryRepository provides English translations for every word', () {
@@ -222,6 +258,31 @@ void main() {
       expect(weekly.last['stars'], 15);
       expect(weekly[4]['minutes'], 5);
       expect(weekly[4]['stars'], 8);
+    });
+
+    test('Virtual Pet & Magic Tree state persists per profile slot', () async {
+      final initial = await StorageService.getPetHomeState();
+      expect(initial['happiness'], 65);
+      expect(initial['treeGrowth'], 1);
+
+      await StorageService.savePetHomeState({
+        'happiness': 90,
+        'treeGrowth': 5,
+        'mealsGiven': 3,
+        'harvests': 1,
+        'lastWateredDate': '2026-12-08',
+      });
+
+      final updated = await StorageService.getPetHomeState();
+      expect(updated['happiness'], 90);
+      expect(updated['treeGrowth'], 5);
+      expect(updated['harvests'], 1);
+
+      // Profile slot 2 stays completely isolated
+      await StorageService.setActiveProfileSlot(2);
+      final slot2Pet = await StorageService.getPetHomeState();
+      expect(slot2Pet['happiness'], 65);
+      expect(slot2Pet['mealsGiven'], 0);
     });
   });
 }
