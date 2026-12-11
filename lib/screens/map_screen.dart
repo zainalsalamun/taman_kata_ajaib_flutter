@@ -7,6 +7,7 @@ import '../widgets/vector_illustrations.dart';
 import '../widgets/child_avatar_widget.dart';
 import '../widgets/daily_missions_dialog.dart';
 import '../widgets/syllable_xylophone_dialog.dart';
+import '../widgets/pet_home_dialog.dart';
 import '../services/audio_service.dart';
 import '../services/storage_service.dart';
 
@@ -74,6 +75,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
   int _quizLevel = 1;
   int _mazeLevel = 1;
   int _countingLevel = 1;
+  int _logicLevel = 1;
   int _completedColoringsCount = 0;
 
   String _selectedIslandRoute = 'tracing';
@@ -240,6 +242,19 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
       mapPosition: Offset(2270, 80),
       speechQuote: 'Studio Mewarnai Ajaib! Ayo pilih warna krayon favoritmu dan warnai gambar bersama Miko!',
     ),
+    const IslandData(
+      route: 'logic',
+      title: 'Kebun Pola & Logika',
+      shortName: 'Pola & Logika',
+      ageRecommendation: 'Usia 4-7 Thn',
+      description: 'Lengkapi pola gambar, kelompokkan benda & bandingkan jumlah!',
+      illustrationKey: 'pisang',
+      primaryColor: Color(0xFFDCFCE7),
+      secondaryColor: Color(0xFF86EFAC),
+      accentColor: Color(0xFF16A34A),
+      mapPosition: Offset(2510, 160),
+      speechQuote: 'Kebun Pola dan Logika! Ayo asah otak melengkapi pola, mengelompokkan benda, dan membandingkan jumlah!',
+    ),
   ];
 
   @override
@@ -279,6 +294,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
     final qz = await StorageService.getUnlockedGameLevel('quiz');
     final mz = await StorageService.getUnlockedGameLevel('maze');
     final ct = await StorageService.getUnlockedGameLevel('counting');
+    final lg = await StorageService.getUnlockedGameLevel('logic');
     final colorings = await StorageService.getCompletedColorings();
     final lastIsland = await StorageService.getLastVisitedIsland();
     final chests = await StorageService.getOpenedChests();
@@ -293,6 +309,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         _quizLevel = qz;
         _mazeLevel = mz;
         _countingLevel = ct;
+        _logicLevel = lg;
         _completedColoringsCount = colorings.length;
         _selectedIslandRoute = lastIsland;
         _openedChests = chests;
@@ -479,6 +496,8 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         return _countingLevel >= 3;
       case 'coloring':
         return _completedColoringsCount >= 3;
+      case 'logic':
+        return _logicLevel >= 3;
       default:
         return false;
     }
@@ -506,6 +525,8 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         return _countingLevel >= 3 ? '👑 Master ⭐' : 'Tingkat $_countingLevel ${_countingLevel > 1 ? "⭐" : ""}';
       case 'coloring':
         return _completedColoringsCount >= 3 ? '👑 $_completedColoringsCount/6 Karya' : '🎨 $_completedColoringsCount/6 Karya';
+      case 'logic':
+        return _logicLevel >= 3 ? '👑 Master ⭐' : 'Tingkat $_logicLevel ${_logicLevel > 1 ? "⭐" : ""}';
       default:
         return 'Tingkat 1';
     }
@@ -861,6 +882,54 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
                                             fontSize: 12,
                                             fontWeight: FontWeight.w900,
                                             color: const Color(0xFFBE185D),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(width: 6),
+
+                              // Virtual Pet Home & Magic Tree Shortcut Button
+                              GestureDetector(
+                                onTap: () {
+                                  HapticFeedback.mediumImpact();
+                                  _audio.playSfx('sparkle');
+                                  showDialog(
+                                    context: context,
+                                    builder: (_) => PetHomeDialog(
+                                      avatarId: widget.avatarId,
+                                      childName: widget.childName,
+                                      onStarsChanged: widget.onBonusStars,
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: isCompact ? 8 : 11, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [Color(0xFFDCFCE7), Color(0xFFBBF7D0)],
+                                    ),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: const Color(0xFF16A34A), width: 1.5),
+                                    boxShadow: const [
+                                      BoxShadow(color: Color(0x20000000), blurRadius: 4, offset: Offset(0, 2)),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text('🏡', style: TextStyle(fontSize: 14)),
+                                      if (!isCompact) ...[
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Rumah',
+                                          style: GoogleFonts.fredoka(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w900,
+                                            color: const Color(0xFF15803D),
                                           ),
                                         ),
                                       ],
