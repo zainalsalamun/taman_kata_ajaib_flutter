@@ -252,6 +252,62 @@ const List<TrophyDef> _allTrophies = [
     glowColor: Color(0xFF7C3AED),
   ),
   TrophyDef(
+    id: 'logic_l1',
+    title: 'Detektif Pola Gambar',
+    icon: '🧩',
+    island: 'Kebun Logika',
+    desc: 'Tamat Tingkat 1: Lengkapi urutan pola gambar ABAB & ABC',
+    glowColor: Color(0xFF16A34A),
+  ),
+  TrophyDef(
+    id: 'logic_l2',
+    title: 'Ahli Kelompok Benda',
+    icon: '🧺',
+    island: 'Kebun Logika',
+    desc: 'Tamat Tingkat 2: Klasifikasi buah, hewan & kendaraan',
+    glowColor: Color(0xFF0D9488),
+  ),
+  TrophyDef(
+    id: 'logic_l3',
+    title: 'Mahkota Master Logika',
+    icon: '👑',
+    island: 'Kebun Logika',
+    desc: 'Tamat Tingkat 3: Perbandingan lebih banyak, sedikit & sama',
+    glowColor: Color(0xFF7C3AED),
+  ),
+  TrophyDef(
+    id: 'my_name_writer',
+    title: 'Penulis Namaku Sendiri',
+    icon: '✨',
+    island: 'Jejak Huruf',
+    desc: 'Tulis seluruh huruf namamu sendiri di mode Namaku!',
+    glowColor: Color(0xFFF59E0B),
+  ),
+  TrophyDef(
+    id: 'independent_reader',
+    title: 'Pembaca Mandiri Hebat',
+    icon: '📖',
+    island: 'Buku Dongeng',
+    desc: 'Selesaikan cerita dongeng dengan Mode Baca Mandiri aktif!',
+    glowColor: Color(0xFF7C3AED),
+  ),
+  TrophyDef(
+    id: 'pet_caretaker',
+    title: 'Sahabat Penyayang',
+    icon: '🏡',
+    island: 'Rumah Sahabat',
+    desc: 'Beri makan sahabat atau siram Pohon Kata Ajaib!',
+    glowColor: Color(0xFF10B981),
+  ),
+  TrophyDef(
+    id: 'magic_tree_harvester',
+    title: 'Pemanen Pohon Bintang',
+    icon: '🌳',
+    island: 'Rumah Sahabat',
+    desc: 'Tumbuhkan Pohon Kata Ajaib hingga panen +10 Bintang!',
+    glowColor: Color(0xFFEAB308),
+  ),
+  TrophyDef(
     id: 'voice_first_star',
     title: 'Bintang Suara Pertama',
     icon: '🎙️',
@@ -331,6 +387,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
   int _quizLevel = 1;
   int _mazeLevel = 1;
   int _countingLevel = 1;
+  int _logicLevel = 1;
   int _tracingIndex = 0;
   int _storiesCount = 0;
   int _stickersCount = 0;
@@ -359,6 +416,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
     final qzLvl = await StorageService.getUnlockedGameLevel('quiz');
     final mzLvl = await StorageService.getUnlockedGameLevel('maze');
     final ctLvl = await StorageService.getUnlockedGameLevel('counting');
+    final lgLvl = await StorageService.getUnlockedGameLevel('logic');
     final trcIdx = await StorageService.getTracingIndex();
     final stories = await StorageService.getCompletedStories();
     final stickers = await StorageService.getUnlockedStickers();
@@ -385,6 +443,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
         _quizLevel = qzLvl;
         _mazeLevel = mzLvl;
         _countingLevel = ctLvl;
+        _logicLevel = lgLvl;
         _tracingIndex = trcIdx;
         _storiesCount = stories.length;
         _stickersCount = stickers.length;
@@ -1785,6 +1844,22 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
                 ),
               ),
               const SizedBox(width: 8),
+              Expanded(
+                child: _buildIslandProgressCard(
+                  title: 'Kebun Pola & Logika',
+                  icon: '🧩',
+                  levelInfo: 'Tingkat $_logicLevel dari 3',
+                  detail: 'Pola gambar, klasifikasi & perbandingan.',
+                  color: const Color(0xFFF0FDF4),
+                  borderColor: const Color(0xFF86EFAC),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          Row(
+            children: [
               Expanded(
                 child: _buildIslandProgressCard(
                   title: 'Rekomendasi Hari Ini',
