@@ -36,6 +36,7 @@ class _BalloonScreenState extends State<BalloonScreen>
 
   final List<_BalloonItem> _activeBalloons = [];
   final List<String> _poppedWords = [];
+  String? _retryHint;
   final List<_PopParticle> _particles = [];
 
   BalloonWordData get _current => _currentIndex < _balloonWords.length
@@ -128,6 +129,7 @@ class _BalloonScreenState extends State<BalloonScreen>
   double _canvasHeight = 350;
 
   void _startBalloonGame() {
+    _retryHint = null;
     _poppedWords.clear();
     _activeBalloons.clear();
     _particles.clear();
@@ -183,9 +185,21 @@ class _BalloonScreenState extends State<BalloonScreen>
   }
 
   void _onBalloonTapped(_BalloonItem item) {
-    if (_poppedWords.contains(item.word)) return;
+    if (_poppedWords.isNotEmpty) return;
 
     HapticFeedback.lightImpact();
+
+    if (item.word != _current.target) {
+      StorageService.recordMistake(
+        word: _current.target,
+        illustrationKey: _current.illustrationKey,
+        source: 'Balon Kata Ajaib',
+      );
+      final hint = 'Itu ${item.word.toLowerCase()}. Coba cari ${_current.target.toLowerCase()}!';
+      setState(() => _retryHint = hint);
+      _audio.speak(hint);
+      return;
+    }
 
     // Spawn Burst Particles at balloon center
     final rand = math.Random();
@@ -215,110 +229,193 @@ class _BalloonScreenState extends State<BalloonScreen>
     }
 
     setState(() {
+      _retryHint = null;
       _poppedWords.add(item.word);
     });
 
-    if (item.word == _current.target) {
-      HapticFeedback.mediumImpact();
-      _audio.playSfx('pop');
-      _audio.speak('Pop! ${item.word}! Benar!');
-      StorageService.updateDailyMissionProgress('balloon', 1);
+    HapticFeedback.mediumImpact();
+    _audio.playSfx('pop');
+    _audio.speak('Pop! ${item.word}! Benar!');
+    StorageService.updateDailyMissionProgress('balloon', 1);
 
-      Future.delayed(const Duration(milliseconds: 400), () async {
-        if (!mounted) return;
+    Future.delayed(const Duration(milliseconds: 400), () async {
+      if (!mounted) return;
 
-        final hasMoreInLevel = _currentIndex + 1 < _balloonWords.length;
+      final hasMoreInLevel = _currentIndex + 1 < _balloonWords.length;
 
-        if (hasMoreInLevel) {
-          // Regular word victory
-          const rewardStars = 3;
-          widget.onVictory(rewardStars);
+      if (hasMoreInLevel) {
+        // Regular word victory
+        const rewardStars = 3;
+        widget.onVictory(rewardStars);
 
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => VictoryDialog(
-              rewardStars: rewardStars,
-              title: 'Pintar! Balon "${item.word}"!',
-              subtitle: 'Kamu berhasil menemukan kata ${item.word}!',
-              onNext: () {
-                setState(() {
-                  _currentIndex++;
-                });
-                StorageService.saveGameLevelIndex(
-                    'balloon', _currentLevel, _currentIndex);
-                _startBalloonGame();
-              },
-            ),
-          );
-        } else if (_currentLevel >= 3) {
-          // ISLAND CONQUERED! FULL MASTERY CELEBRATION!
-          widget.onVictory(30);
-          await StorageService.addTrophy('balloon_l3');
-          await StorageService.addTrophy('balloon_master');
-          await StorageService.saveGameLevelIndex('balloon', _currentLevel, 0);
-
-          if (!mounted) return;
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => IslandMasteryDialog(
-              islandTitle: 'Puncak Balon Ajaib',
-              islandRoute: 'balloon',
-              bonusStars: 30,
-              onReplay: () {
-                setState(() {
-                  _currentIndex = 0;
-                });
-                _startBalloonGame();
-              },
-              onBackToMap: widget.onBack,
-            ),
-          );
-        } else {
-          // LEVEL GRADUATION / MILESTONE CEREMONY!
-          widget.onVictory(15);
-          final nextLvl = _currentLevel + 1;
-          if (nextLvl <= 3) {
-            await StorageService.saveUnlockedGameLevel('balloon', nextLvl);
-            if (nextLvl > _unlockedLevel) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => VictoryDialog(
+            rewardStars: rewardStars,
+            title: 'Pintar! Balon "${item.word}"!',
+            subtitle: 'Kamu berhasil menemukan kata ${item.word}!',
+            onNext: () {
               setState(() {
-                _unlockedLevel = nextLvl;
+                _currentIndex++;
               });
-            }
-          }
-          await StorageService.addTrophy('balloon_l$_currentLevel');
-          await StorageService.saveGameLevelIndex('balloon', _currentLevel, 0);
+              StorageService.saveGameLevelIndex(
+                  'balloon', _currentLevel, _currentIndex);
+              _startBalloonGame();
+            },
+          ),
+        );
+      } else if (_currentLevel >= 3) {
+        // ISLAND CONQUERED! FULL MASTERY CELEBRATION!
+        widget.onVictory(30);
+        await StorageService.addTrophy('balloon_l3');
+        await StorageService.addTrophy('balloon_master');
+        await StorageService.saveGameLevelIndex('balloon', _currentLevel, 0);
 
-          if (!mounted) return;
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => LevelMilestoneDialog(
-              gameTitle: 'Balon Kata Ajaib',
-              completedLevel: _currentLevel,
-              onNextLevel: () {
-                _switchLevel(_currentLevel + 1);
-              },
-              onReplay: () {
-                setState(() {
-                  _currentIndex = 0;
-                });
-                _startBalloonGame();
-              },
-              onBackToMap: widget.onBack,
-            ),
-          );
+        if (!mounted) return;
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => IslandMasteryDialog(
+            islandTitle: 'Puncak Balon Ajaib',
+            islandRoute: 'balloon',
+            bonusStars: 30,
+            onReplay: () {
+              setState(() {
+                _currentIndex = 0;
+              });
+              _startBalloonGame();
+            },
+            onBackToMap: widget.onBack,
+          ),
+        );
+      } else {
+        // LEVEL GRADUATION / MILESTONE CEREMONY!
+        widget.onVictory(15);
+        final nextLvl = _currentLevel + 1;
+        if (nextLvl <= 3) {
+          await StorageService.saveUnlockedGameLevel('balloon', nextLvl);
+          if (nextLvl > _unlockedLevel) {
+            setState(() {
+              _unlockedLevel = nextLvl;
+            });
+          }
         }
-      });
+        await StorageService.addTrophy('balloon_l$_currentLevel');
+        await StorageService.saveGameLevelIndex('balloon', _currentLevel, 0);
+
+        if (!mounted) return;
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => LevelMilestoneDialog(
+            gameTitle: 'Balon Kata Ajaib',
+            completedLevel: _currentLevel,
+            onNextLevel: () {
+              _switchLevel(_currentLevel + 1);
+            },
+            onReplay: () {
+              setState(() {
+                _currentIndex = 0;
+              });
+              _startBalloonGame();
+            },
+            onBackToMap: widget.onBack,
+          ),
+        );
+      }
+    });
+  }
+
+  static const _choiceSymbols = <String, String>{
+    'LARI': '🏃',
+    'TERBANG': '🕊️',
+    'LOMPAT': '🤸',
+    'SENANG': '😊',
+    'BERSIH': '🧼',
+    'MANIS': '🍬',
+    'PEDAS': '🌶️',
+    'ASAM': '🍋',
+    'CEPAT': '🏎️',
+    'AIR': '💧',
+    'LANGIT': '🌤️',
+    'SAPI': '🐄',
+    'KERA': '🐒',
+    'KURA-KURA': '🐢',
+    'MAMA': '👩',
+    'MADU': '🍯',
+    'PIRING': '🍽️',
+    'PAYUNG': '☂️',
+    'PINTU': '🚪',
+    'RUMPUT': '🌱',
+    'RUSA': '🦌',
+    'BOLU': '🍰',
+    'BOTOL': '🍼',
+    'BULU': '🪶',
+    'BUMI': '🌍',
+    'BUSA': '🫧',
+    'RODA': '🛞',
+    'ROKET': '🚀',
+    'CABE': '🌶️',
+    'CELANA': '👖',
+    'CINCIN': '💍',
+    'TIDUR': '😴',
+    'LACI': '🗄️',
+    'DUDUK': '🪑',
+    'TERANG': '☀️',
+    'TERJUN': '🪂',
+    'TERBIT': '🌅',
+    'LEMPAR': '🤾',
+    'JALAN': '🚶',
+    'LUMBA-LUMBA': '🐬',
+    'TENANG': '😌',
+    'MENANG': '🏆',
+    'RENANG': '🏊',
+    'BENIH': '🌱',
+    'BASAH': '💦',
+    'BEDAK': '🧴',
+    'MANDI': '🚿',
+    'CATAT': '📝',
+    'LAMBAT': '🐌',
+    'LELAH': '😓',
+    'TELUR': '🥚',
+    'API': '🔥',
+    'ASIN': '🧂',
+    'AWAN': '☁️',
+    'WADAH': '🥣',
+    'WAYANG': '🎭',
+    'WARNA': '🎨',
+    'LAUT': '🌊',
+    'LEMBAH': '🏞️',
+    'LAPANGAN': '🏟️',
+    'BATANG': '🪵',
+    'BANTENG': '🐃',
+    'BANTU': '🤝',
+    'PONDOK': '🛖',
+    'POTONG': '✂️',
+    'MAJU': '➡️',
+    'MALU': '🫣',
+    'SEMUT': '🐜',
+    'SENDAL': '🩴',
+  };
+
+  bool get _isBuiltinRound => GameRepository.getBalloonWords(_currentLevel).contains(_current);
+
+  Widget _balloonPicture(String word, {double size = 62, bool button = true}) {
+    final isTarget = word == _current.target;
+    final symbol = isTarget && !_isBuiltinRound ? null : _choiceSymbols[word];
+    final Widget picture;
+    if (!isTarget && word == 'MEJA') {
+      picture = const Icon(Icons.table_restaurant, size: 48, color: Color(0xFF795548));
+    } else if (symbol != null) {
+      picture = Text(symbol, style: TextStyle(fontSize: size * 0.72, height: 1.1));
     } else {
-      StorageService.recordMistake(
-        word: _current.target,
-        illustrationKey: _current.illustrationKey,
-        source: 'Balon Kata Ajaib',
+      picture = ObjectIllustrationWidget(
+        illustrationKey: isTarget ? _current.illustrationKey : word.toLowerCase(),
+        size: size,
       );
-      _audio.speak('Itu kata ${item.word}. Ayo cari ${_current.target}!');
     }
+    return Semantics(label: word, button: button, excludeSemantics: true, child: picture);
   }
 
   @override
@@ -384,10 +481,7 @@ class _BalloonScreenState extends State<BalloonScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            ObjectIllustrationWidget(
-                              illustrationKey: _current.illustrationKey,
-                              size: 40,
-                            ),
+                            _balloonPicture(_current.target, size: 40, button: false),
                             const SizedBox(width: 10),
                             Text(
                               _current.target,
@@ -453,23 +547,65 @@ class _BalloonScreenState extends State<BalloonScreen>
                     ),
                   ],
                 ),
-                child: Center(
-                  child: Text(
-                    b.word,
-                    style: GoogleFonts.nunito(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      shadows: const [
-                        Shadow(color: Color(0x60000000), offset: Offset(0, 1), blurRadius: 2),
-                      ],
-                    ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _balloonPicture(b.word),
+                      const SizedBox(height: 2),
+                      ExcludeSemantics(
+                        child: SizedBox(
+                          height: 24,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              b.word,
+                              maxLines: 1,
+                              style: GoogleFonts.nunito(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                                color: const Color(0xFF172554),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
           );
         }),
+
+        if (_retryHint != null)
+          Positioned(
+            bottom: 18, left: 12, right: 12,
+            child: IgnorePointer(
+              child: Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _balloonPicture(_current.target, size: 32, button: false),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            _retryHint!,
+                            style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
 
         // Star Burst & Confetti Particles on Pop
         ..._particles.map((p) {
