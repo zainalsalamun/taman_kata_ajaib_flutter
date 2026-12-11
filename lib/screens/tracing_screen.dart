@@ -14,7 +14,7 @@ import '../widgets/voice_record_dialog.dart';
 
 enum BrushType { solid, rainbow, glitter }
 
-enum TracingLetterSubMode { uppercase, lowercase, matchPairs }
+enum TracingLetterSubMode { uppercase, lowercase, matchPairs, myName }
 
 class BrushItem {
   final String id;
@@ -121,6 +121,7 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
   int _unlockedLevel = 1;
   int _currentIndex = 0;
   TracingLetterSubMode _letterSubMode = TracingLetterSubMode.uppercase;
+  String _childName = 'MIKO';
   List<LetterTracingData> _currentItems = GameRepository.getTracingItems(1);
   final List<Offset> _userStrokes = [];
   bool _isCompleted = false;
@@ -158,6 +159,7 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
     final lvl = await StorageService.getGameLevel('tracing');
     final unl = await StorageService.getUnlockedGameLevel('tracing');
     final idx = await StorageService.getGameLevelIndex('tracing', lvl);
+    final childName = await StorageService.getChildName();
     final isLower = _letterSubMode == TracingLetterSubMode.lowercase;
     final items = GameRepository.getTracingItems(lvl, isLowercase: isLower);
 
@@ -165,12 +167,32 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
       setState(() {
         _currentLevel = lvl;
         _unlockedLevel = unl;
+        _childName = childName;
         _currentItems = items;
         _currentIndex = (idx < items.length) ? idx : 0;
       });
       _startLetter();
       _scrollToCurrentLetter();
     }
+  }
+
+  String get _cleanNameLetters {
+    final firstWord = _childName.trim().split(RegExp(r'\s+')).first;
+    final lettersOnly = firstWord.toUpperCase().replaceAll(RegExp(r'[^A-Z]'), '');
+    if (lettersOnly.isEmpty) return 'MIKO';
+    return lettersOnly.length > 10 ? lettersOnly.substring(0, 10) : lettersOnly;
+  }
+
+  List<LetterTracingData> _buildMyNameTracingItems() {
+    final clean = _cleanNameLetters;
+    final byLetter = {for (final l in GameRepository.letters) l.letter.toUpperCase(): l};
+    final List<LetterTracingData> list = [];
+    for (int i = 0; i < clean.length; i++) {
+      final ch = clean[i];
+      final found = byLetter[ch];
+      if (found != null) list.add(found);
+    }
+    return list.isEmpty ? GameRepository.letters.take(4).toList() : list;
   }
 
   void _switchLetterSubMode(TracingLetterSubMode newMode) {
@@ -183,6 +205,22 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
         _letterSubMode = newMode;
       });
       _startMatchPairsBatch(0);
+      return;
+    }
+
+    if (newMode == TracingLetterSubMode.myName) {
+      final nameItems = _buildMyNameTracingItems();
+      setState(() {
+        _letterSubMode = newMode;
+        _currentItems = nameItems;
+        _currentIndex = 0;
+        _userStrokes.clear();
+        _isCompleted = false;
+      });
+      _audio.speak(
+        'Mode Tulis Namaku! Ayo tulis namamu $_cleanNameLetters, mulai dari huruf ${_current.letter}!',
+      );
+      _scrollToCurrentLetter();
       return;
     }
 
@@ -339,7 +377,9 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
 
     setState(() {
       _currentLevel = newLevel;
-      if (newLevel != 1 && _letterSubMode == TracingLetterSubMode.matchPairs) {
+      if (newLevel != 1 &&
+          (_letterSubMode == TracingLetterSubMode.matchPairs ||
+              _letterSubMode == TracingLetterSubMode.myName)) {
         _letterSubMode = TracingLetterSubMode.uppercase;
       }
       _currentItems = items;
@@ -366,7 +406,11 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
     _guideAnimController.reset();
     _guideAnimController.repeat(reverse: true);
     if (_currentLevel == 1) {
-      if (_letterSubMode == TracingLetterSubMode.lowercase) {
+      if (_letterSubMode == TracingLetterSubMode.myName) {
+        _audio.speak(
+          'Huruf ke-${_currentIndex + 1} dari namamu $_cleanNameLetters: huruf ${_current.letter}!',
+        );
+      } else if (_letterSubMode == TracingLetterSubMode.lowercase) {
         _audio.speak('Huruf kecil ${_current.letter}! ${_current.word}');
       } else {
         _audio.speak('Huruf besar ${_current.letter}! ${_current.word}');
@@ -461,9 +505,11 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
 
       if (hasMore) {
         widget.onVictory(awardedStars);
-        StorageService.saveGameLevelIndex('tracing', _currentLevel, nextIndex);
-        if (_currentLevel == 1) {
-          StorageService.saveTracingIndex(nextIndex);
+        if (_letterSubMode != TracingLetterSubMode.myName) {
+          StorageService.saveGameLevelIndex('tracing', _currentLevel, nextIndex);
+          if (_currentLevel == 1) {
+            StorageService.saveTracingIndex(nextIndex);
+          }
         }
 
         if (!mounted) return;
@@ -477,6 +523,28 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
                 '$praiseMessage\nKamu dapat +$awardedStars Bintang Juara!',
             onNext: () {
               _selectLetter(nextIndex);
+            },
+          ),
+        );
+      } else if (_currentLevel == 1 && _letterSubMode == TracingLetterSubMode.myName) {
+        // Completed tracing own name!
+        widget.onVictory(10);
+        await StorageService.addTrophy('my_name_writer');
+        if (!mounted) return;
+        _audio.playSfx('fanfare');
+        _audio.speak(
+          'Luar biasa hebat! Kamu berhasil menulis namamu sendiri, $_cleanNameLetters, dengan sangat rapi!',
+        );
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => VictoryDialog(
+            rewardStars: 10,
+            title: '✨ Kartu Nama $_cleanNameLetters!',
+            subtitle:
+                'Hebat sekali! Kamu sudah bisa menulis semua huruf namamu sendiri! Kamu dapat +10 Bintang!',
+            onNext: () {
+              _selectLetter(0);
             },
           ),
         );
@@ -1384,7 +1452,14 @@ class _TracingScreenState extends State<TracingScreen> with SingleTickerProvider
             compact: compact,
             mode: TracingLetterSubMode.matchPairs,
             icon: '🧩',
-            label: 'Pasangan Aa',
+            label: compact ? 'Aa' : 'Pasangan Aa',
+          ),
+          const SizedBox(width: 4),
+          _buildLetterSubModePill(
+            compact: compact,
+            mode: TracingLetterSubMode.myName,
+            icon: '✨',
+            label: 'Namaku',
           ),
         ],
       ),
