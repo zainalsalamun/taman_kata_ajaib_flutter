@@ -49,6 +49,7 @@ class _StorybookScreenState extends State<StorybookScreen> with TickerProviderSt
   // Tapped word feedback
   String? _lastTappedWord;
   bool _syllableColorMode = true;
+  bool _isIndependentReadMode = false;
 
   // Reading Comprehension Quiz State
   bool _isInQuizMode = false;
@@ -143,8 +144,10 @@ class _StorybookScreenState extends State<StorybookScreen> with TickerProviderSt
       _isInQuizMode = false;
     });
 
-    // Auto-read page sentence for child
-    _playPageNarration();
+    // Auto-read page sentence for child unless Baca Mandiri (Independent Reading) is active
+    if (!_isIndependentReadMode) {
+      _playPageNarration();
+    }
   }
 
   void _playPageNarration() {
@@ -284,6 +287,13 @@ class _StorybookScreenState extends State<StorybookScreen> with TickerProviderSt
     });
 
     _audio.playSfx('ding');
+    if (_isIndependentReadMode && cleanWord.length >= 4) {
+      final syls = _splitIndonesianSyllables(cleanWord);
+      if (syls.length >= 2) {
+        _audio.speak('${syls.join(', ')}. $cleanWord!');
+        return;
+      }
+    }
     _audio.speak('$cleanWord!');
   }
 
@@ -406,6 +416,9 @@ class _StorybookScreenState extends State<StorybookScreen> with TickerProviderSt
       StorageService.updateDailyMissionProgress('story', 1);
       if (_completedStories.length >= sampleStoryBooks.length) {
         StorageService.addTrophy('story_comprehension_master');
+      }
+      if (_isIndependentReadMode) {
+        StorageService.addTrophy('independent_reader');
       }
       setState(() {});
     }
@@ -651,9 +664,9 @@ class _StorybookScreenState extends State<StorybookScreen> with TickerProviderSt
         children: [
           // Book Header Cover Spine
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
             decoration: BoxDecoration(
-               color: book.coverColor,
+              color: book.coverColor,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(20),
                 topRight: Radius.circular(20),
@@ -661,63 +674,79 @@ class _StorybookScreenState extends State<StorybookScreen> with TickerProviderSt
             ),
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    book.category,
-                    style: GoogleFonts.fredoka(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w900,
-                      color: book.coverColor,
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            book.category,
+                            style: GoogleFonts.fredoka(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w900,
+                              color: book.coverColor,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.25),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            book.ageRange,
+                            style: GoogleFonts.fredoka(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    book.ageRange,
-                    style: GoogleFonts.fredoka(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                if (isCompleted) ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    margin: const EdgeInsets.only(right: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF08A),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '⭐ Tamat',
+                const SizedBox(width: 6),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isCompleted) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        margin: const EdgeInsets.only(right: 5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF08A),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '⭐ Tamat',
+                          style: GoogleFonts.fredoka(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF854D0E),
+                          ),
+                        ),
+                      ),
+                    ],
+                    Text(
+                      '${book.pages.length} Hal',
                       style: GoogleFonts.fredoka(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        color: const Color(0xFF854D0E),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
                       ),
                     ),
-                  ),
-                ],
-                Text(
-                  '${book.pages.length} Halaman',
-                  style: GoogleFonts.fredoka(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
+                  ],
                 ),
               ],
             ),
@@ -872,31 +901,98 @@ class _StorybookScreenState extends State<StorybookScreen> with TickerProviderSt
               ),
               const SizedBox(width: 8),
 
-              // Button: Listen / Re-read Page
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: ElevatedButton.icon(
-                  onPressed: _playPageNarration,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _isPlayingNarration ? const Color(0xFFF59E0B) : const Color(0xFF10B981),
-                  foregroundColor: Colors.white,
-                  elevation: 3,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                ),
-                icon: Icon(
-                  _isPlayingNarration ? Icons.volume_up_rounded : Icons.play_arrow_rounded,
-                  size: 20,
-                ),
-                label: Text(
-                  _isPlayingNarration ? 'Sedang Membaca...' : 'Dengarkan Cerita',
-                  style: GoogleFonts.fredoka(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
+              // Right-side Reader Controls wrapped in Flexible + FittedBox for zero mobile overflow
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Toggle: Mode Baca Mandiri (Independent Reading)
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          _audio.playSfx('pop');
+                          final next = !_isIndependentReadMode;
+                          if (next) {
+                            _karaokeTimer?.cancel();
+                            _audio.stop();
+                          }
+                          setState(() {
+                            _isIndependentReadMode = next;
+                            if (next) {
+                              _isPlayingNarration = false;
+                              _karaokeWordIndex = null;
+                            }
+                          });
+                          _audio.speak(
+                            next
+                                ? 'Mode Baca Mandiri aktif! Ayo baca sendiri, sentuh kata jika butuh bantuan mengeja!'
+                                : 'Mode Narasi Otomatis aktif!',
+                          );
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: _isIndependentReadMode
+                                ? const Color(0xFF7C3AED)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: _isIndependentReadMode
+                                  ? const Color(0xFF5B21B6)
+                                  : const Color(0xFFCBD5E1),
+                              width: 1.8,
+                            ),
+                          ),
+                          child: Text(
+                            _isIndependentReadMode ? '📖 Mandiri ON' : '📖 Mandiri',
+                            style: GoogleFonts.fredoka(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: _isIndependentReadMode
+                                  ? Colors.white
+                                  : const Color(0xFF475569),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+
+                      // Button: Listen / Re-read Page
+                      ElevatedButton.icon(
+                        onPressed: _playPageNarration,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _isPlayingNarration
+                              ? const Color(0xFFF59E0B)
+                              : const Color(0xFF10B981),
+                          foregroundColor: Colors.white,
+                          elevation: 3,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                        icon: Icon(
+                          _isPlayingNarration
+                              ? Icons.volume_up_rounded
+                              : Icons.play_arrow_rounded,
+                          size: 20,
+                        ),
+                        label: Text(
+                          _isPlayingNarration ? 'Sedang Membaca...' : 'Dengarkan Cerita',
+                          style: GoogleFonts.fredoka(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
           ],
           ),
         ),
